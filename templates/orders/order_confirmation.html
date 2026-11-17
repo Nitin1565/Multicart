@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed — {{ order.order_number }} | MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 p-md-5 mb-4 border-top border-4 border-success">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <span class="badge bg-success mb-2 px-3 py-2">
+                <i class="bi bi-check-circle-fill me-1"></i>Multi-Vendor Checkout Complete
+            </span>
+            <h1 class="h3 fw-bold mb-1">Thank You! Parent Order #{{ order.order_number }}</h1>
+            <p class="text-muted small mb-0">
+                Your unified checkout has been automatically split into <strong>{{ order.seller_orders.count }} independent seller sub-order(s)</strong> for fulfillment.
+            </p>
+        </div>
+        <div class="text-md-end">
+            <div class="small text-muted">Parent Grand Total</div>
+            <div class="display-6 fw-bold text-primary">{{ currency_symbol }}{{ order.grand_total }}</div>
+            <span class="badge badge-status-{{ order.payment_status }}">{{ order.get_payment_method_display }} &bull; {{ order.get_payment_status_display }}</span>
+        </div>
+    </div>
+
+    <div class="row g-3 p-3 rounded-3 bg-light border mb-4 small">
+        <div class="col-md-6">
+            <div class="fw-bold text-uppercase text-muted mb-1">Shipping Destination Snapshot</div>
+            <div class="fw-semibold">{{ order.shipping_full_name }} ({{ order.shipping_phone }})</div>
+            <div>{{ order.formatted_shipping_address }}</div>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <div class="fw-bold text-uppercase text-muted mb-1">Parent Order Status</div>
+            <span class="badge badge-status-{{ order.order_status }} fs-6">{{ order.get_order_status_display }}</span>
+            <div class="text-muted mt-1">Placed on {{ order.created_at|date:"M d, Y H:i" }}</div>
+        </div>
+    </div>
+
+    <h4 class="h5 fw-bold mb-3">
+        <i class="bi bi-diagram-3-fill text-primary me-2"></i>Split Child Seller Orders ({{ order.seller_orders.count }})
+    </h4>
+
+    <div class="row g-4 mb-4">
+        {% for so in order.seller_orders.all %}
+            <div class="col-12">
+                <div class="border rounded-3 p-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <div>
+                            <span class="badge bg-primary me-2">Seller Order #{{ forloop.counter }}</span>
+                            <strong class="me-2">{{ so.seller_order_number }}</strong>
+                            <span class="text-muted small">Fulfilled by <strong>{{ so.seller.store_name }}</strong></span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge badge-status-{{ so.status }}">{{ so.get_status_display }}</span>
+                            <span class="fw-bold">{{ currency_symbol }}{{ so.subtotal }}</span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product Snapshot</th>
+                                    <th>SKU</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Unit Price</th>
+                                    <th class="text-end">Line Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in so.items.all %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ item.product_name_snapshot }}</td>
+                                        <td class="small text-muted">{{ item.product_sku_snapshot }}</td>
+                                        <td class="text-center">{{ item.quantity }}</td>
+                                        <td class="text-end">{{ currency_symbol }}{{ item.unit_price }}</td>
+                                        <td class="text-end fw-semibold">{{ currency_symbol }}{{ item.line_total }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'orders:customer_order_detail' order.order_number %}" class="btn btn-primary px-4 fw-semibold">
+            <i class="bi bi-eye me-1"></i>Track Order &amp; Sub-Orders
+        </a>
+        <a href="{% url 'orders:customer_order_list' %}" class="btn btn-outline-secondary">
+            View All My Orders
+        </a>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary ms-md-auto">
+            Continue Shopping &rarr;
+        </a>
+    </div>
+</div>
+{% endblock %}

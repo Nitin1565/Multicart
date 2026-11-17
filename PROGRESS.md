@@ -30,3 +30,10 @@
 - Implemented `CommissionService` and `CheckoutService` executing inside `transaction.atomic()` with `select_for_update()` and atomic conditional `F('stock')` deduction (`Product.objects.filter(pk=..., stock__gte=qty).update(stock=F('stock') - qty)`).
 - Implemented idempotency protection via `Order.idempotency_key` to prevent duplicate checkouts.
 - Verified Milestone 4 automated tests (`tests/test_milestone4_order_splitting.py`), including the 3-seller split test (`₹12,000` -> `₹2,500` + `₹1,500` + `₹8,000`), insufficient stock rollback, snapshot preservation, and idempotency check.
+
+## Milestone 5 — Order Management & Fulfillment (Completed)
+- Implemented `Shipment` model in `apps.shipping` linked `1:1` to `SellerOrder`.
+- Implemented `OrderStatusService` enforcing valid seller status transitions (`NEW -> ACCEPTED/REJECTED`, `ACCEPTED -> PROCESSING/CANCELLED`, `PROCESSING -> SHIPPED`, `SHIPPED -> DELIVERED`), customer cancellation (`NEW/ACCEPTED -> CANCELLED`), single-restock guarantee (`is_restocked=True`), and parent `Order.order_status` aggregation.
+- Built Customer Order Confirmation, Order History, and Parent Order Detail pages (`/orders/<order_number>/`).
+- Built Seller Incoming Order Queue (`/orders/seller/orders/`) and Seller Sub-Order Fulfillment Detail (`/orders/seller/orders/<seller_order_number>/`) with strict seller ownership isolation.
+- Verified Milestone 5 automated tests (`tests/test_milestone5_order_management.py`).

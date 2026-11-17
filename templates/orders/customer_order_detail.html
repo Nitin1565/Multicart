@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} Details — MultiCart{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'orders:customer_order_list' %}">My Orders</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ order.order_number }}</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-0">Parent Order {{ order.order_number }}</h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge badge-status-{{ order.payment_status }} fs-6">{{ order.get_payment_method_display }}: {{ order.get_payment_status_display }}</span>
+        <span class="badge badge-status-{{ order.order_status }} fs-6">{{ order.get_order_status_display }}</span>
+    </div>
+</div>
+
+<!-- Parent Order Summary & Address Snapshot -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="mc-card p-4 h-100">
+            <h5 class="h6 fw-bold text-uppercase text-muted mb-3">
+                <i class="bi bi-geo-alt-fill text-primary me-1"></i>Shipping Destination Snapshot
+            </h5>
+            <div class="fw-bold">{{ order.shipping_full_name }}</div>
+            <div class="small text-muted mb-1">{{ order.shipping_email }} &bull; {{ order.shipping_phone }}</div>
+            <div class="small">{{ order.formatted_shipping_address }}</div>
+            {% if order.order_notes %}
+                <div class="mt-2 p-2 rounded bg-light small text-secondary">
+                    <strong>Delivery Notes:</strong> {{ order.order_notes }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="mc-card p-4 h-100">
+            <h5 class="h6 fw-bold text-uppercase text-muted mb-3">Parent Financial Summary</h5>
+            <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Combined Items Subtotal</span>
+                <span class="fw-semibold">{{ currency_symbol }}{{ order.subtotal }}</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Shipping Total</span>
+                <span class="fw-semibold">{{ currency_symbol }}{{ order.shipping_total }}</span>
+            </div>
+            <hr class="my-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Parent Grand Total</span>
+                <span class="fs-5 fw-bold text-primary">{{ currency_symbol }}{{ order.grand_total }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Independent Seller Sub-Orders -->
+<h4 class="h5 fw-bold mb-3">
+    <i class="bi bi-diagram-3-fill text-primary me-2"></i>Seller Sub-Orders ({{ order.seller_orders.count }})
+</h4>
+
+<div class="d-grid gap-4">
+    {% for so in order.seller_orders.all %}
+        <div class="mc-card overflow-hidden">
+            <div class="bg-light px-4 py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <span class="badge bg-dark me-2">Seller Order #{{ forloop.counter }}</span>
+                    <span class="fw-bold me-2">{{ so.seller_order_number }}</span>
+                    <a href="{% url 'catalog:seller_storefront' so.seller.slug %}" class="mc-seller-chip">
+                        <i class="bi bi-shop"></i>{{ so.seller.store_name }}
+                    </a>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-status-{{ so.status }} fs-6">{{ so.get_status_display }}</span>
+                    <span class="fw-bold fs-6 ms-2">{{ currency_symbol }}{{ so.subtotal }}</span>
+                </div>
+            </div>
+
+            <div class="p-4">
+                <!-- Shipment Tracking Banner -->
+                {% if so.shipment %}
+                    <div class="p-3 rounded-3 bg-light border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                        <div>
+                            <i class="bi bi-truck text-primary me-1"></i>
+                            <strong>Shipment Status:</strong>
+                            <span class="badge badge-status-{{ so.shipment.status }} ms-1">{{ so.shipment.get_status_display }}</span>
+                            {% if so.shipment.carrier_name %}
+                                <span class="ms-2">Carrier: <strong>{{ so.shipment.carrier_name }}</strong></span>
+                            {% endif %}
+                            {% if so.shipment.tracking_number %}
+                                <span class="ms-2">Tracking #: <code class="fw-bold">{{ so.shipment.tracking_number }}</code></span>
+                            {% endif %}
+                        </div>
+                        <div class="text-muted">
+                            {% if so.shipment.delivered_at %}
+                                Delivered on {{ so.shipment.delivered_at|date:"M d, Y H:i" }}
+                            {% elif so.shipment.shipped_at %}
+                                Shipped on {{ so.shipment.shipped_at|date:"M d, Y H:i" }}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if so.cancellation_reason %}
+                    <div class="alert alert-danger small py-2 mb-3">
+                        <i class="bi bi-info-circle me-1"></i><strong>Cancellation / Rejection Note:</strong> {{ so.cancellation_reason }}
+                        {% if so.is_restocked %}
+                            <span class="badge bg-secondary ms-2">Inventory Restocked</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- Snapshotted Order Items -->
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product (Checkout Snapshot)</th>
+                                <th>SKU</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Line Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in so.items.all %}
+                                <tr>
+                                    <td>
+                                        {% if item.product %}
+                                            <a href="{% url 'catalog:product_detail' item.product.slug %}" class="fw-semibold text-dark text-decoration-none">
+                                                {{ item.product_name_snapshot }}
+                                            </a>
+                                        {% else %}
+                                            <span class="fw-semibold">{{ item.product_name_snapshot }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small text-muted">{{ item.product_sku_snapshot }}</td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end">{{ currency_symbol }}{{ item.unit_price }}</td>
+                                    <td class="text-end fw-bold">{{ currency_symbol }}{{ item.line_total }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if so.is_customer_cancellable %}
+                    <div class="border-top pt-3 mt-3 d-flex justify-content-end">
+                        <form action="{% url 'orders:customer_cancel_seller_order' so.id %}" method="post" class="d-flex flex-wrap align-items-center gap-2" data-prevent-double-submit>
+                            {% csrf_token %}
+                            <input type="text" name="reason" class="form-control form-control-sm" placeholder="Optional cancellation reason..." style="width: 240px;">
+                            <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold" data-loading-text="Cancelling...">
+                                <i class="bi bi-x-circle me-1"></i>Cancel This Seller Sub-Order
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
