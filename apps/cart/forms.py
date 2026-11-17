@@ -11,6 +11,7 @@ class CheckoutAddressForm(BootstrapFormMixin, forms.Form):
     """
 
     PAYMENT_CHOICES = [
+        ("RAZORPAY", "Razorpay Online Payment — UPI ID, Scan QR Code, Cards & NetBanking"),
         ("COD", "Cash on Delivery (COD) — Pay when your order arrives"),
         ("DEMO_ONLINE", "Instant Online Payment (Simulated Demo Gateway)"),
     ]
@@ -51,8 +52,5 @@ class CheckoutAddressForm(BootstrapFormMixin, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        choices = list(self.PAYMENT_CHOICES)
-        if getattr(settings, "RAZORPAY_ENABLED", False):
-            choices.append(("RAZORPAY", "Razorpay Test Mode (UPI / Cards / NetBanking)"))
-        self.fields["payment_method"].choices = choices
+        self.fields["payment_method"].choices = list(self.PAYMENT_CHOICES)
         self.fields["payment_method"].widget.attrs["class"] = "form-check-input"

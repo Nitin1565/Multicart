@@ -203,3 +203,101 @@ class Milestone6AdminAndPaymentTests(TestCase):
         public_resp_restored = self.client.get(reverse("catalog:product_list"))
         self.assertEqual(public_resp_restored.context["page_obj"].paginator.count, 1)
         self.assertContains(public_resp_restored, "Omega SSD 1TB")
+
+    def test_razorpay_upi_qr_and_upi_id_payment_flows(self):
+        # Checkout with RAZORPAY option (available even without live Razorpay API keys)
+        self.client.force_login(self.customer)
+        CartService.add_product(self.customer, self.product.id, quantity=1)
+        checkout_get = self.client.get(reverse("cart:checkout"))
+        self.assertEqual(checkout_get.status_code, 200)
+        self.assertContains(checkout_get, "UPI ID")
+        self.assertContains(checkout_get, "QR Code")
+        idem_key = self.client.session["checkout_idempotency_key"]
+
+        checkout_post = self.client.post(
+            reverse("cart:checkout"),
+            {
+                **self.address,
+                "payment_method": "RAZORPAY",
+                "idempotency_key": idem_key,
+            },
+        )
+        order = Order.objects.get(customer=self.customer, idempotency_key=idem_key)
+        self.assertRedirects(
+            checkout_post,
+            reverse("payments:razorpay_pay", args=[order.order_number]),
+        )
+
+        # Payment page generates QR data URI and NPCI upi://pay link
+        pay_page = self.client.get(
+            reverse("payments:razorpay_pay", args=[order.order_number])
+        )
+        self.assertEqual(pay_page.status_code, 200)
+        self.assertContains(pay_page, "data:image/png;base64,")
+        self.assertContains(pay_page, "upi://pay?")
+        self.assertContains(pay_page, "multicart.rzp@icici")
+
+        # Invalid UPI ID is rejected and payment stays PENDING_PAYMENT
+        bad_upi_resp = self.client.post(
+            reverse("payments:razorpay_upi_submit", args=[order.order_number]),
+            {"payment_channel": "UPI_ID", "upi_id": "invalid-vpa-no-at-sign"},
+            follow=True,
+        )
+        self.assertEqual(bad_upi_resp.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, Order.PaymentStatus.PENDING)
+        self.assertEqual(order.order_status, Order.OrderStatus.PENDING_PAYMENT)
+
+        # Valid UPI ID succeeds and verifies HMAC-SHA256 signature server-side
+        good_upi_resp = self.client.post(
+            reverse("payments:razorpay_upi_submit", args=[order.order_number]),
+            {"payment_channel": "UPI_ID", "upi_id": "priya@okicici"},
+        )
+        self.assertRedirects(
+            good_upi_resp,
+            reverse("orders:order_confirmation", args=[order.order_number]),
+        )
+        order.refresh_from_db()
+        payment = Payment.objects.get(order=order)
+        self.assertEqual(payment.status, Payment.Status.SUCCESS)
+        self.assertIn("priya@okicici", payment.notes)
+        self.assertEqual(order.payment_status, Order.PaymentStatus.SUCCESS)
+        self.assertEqual(order.order_status, Order.OrderStatus.PLACED)
+
+    def test_razorpay_qr_confirmation_and_failure_retry(self):
+        CartService.add_product(self.customer, self.product.id, quantity=1)
+        order = CheckoutService.execute_checkout(
+            customer=self.customer,
+            address_data=self.address,
+            payment_method=Order.PaymentMethod.RAZORPAY,
+            idempotency_key="m6-qr-retry-001",
+        )
+        self.client.force_login(self.customer)
+
+        # Simulate payment failure first
+        fail_resp = self.client.post(
+            reverse("payments:razorpay_fail", args=[order.order_number]),
+            {"reason": "UPI app timed out"},
+        )
+        self.assertRedirects(
+            fail_resp,
+            reverse("orders:customer_order_detail", args=[order.order_number]),
+        )
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, Order.PaymentStatus.FAILED)
+
+        # Retry and confirm via UPI QR with UTR number
+        qr_resp = self.client.post(
+            reverse("payments:razorpay_upi_submit", args=[order.order_number]),
+            {"payment_channel": "UPI_QR", "utr_number": "432198765432"},
+        )
+        self.assertRedirects(
+            qr_resp,
+            reverse("orders:order_confirmation", args=[order.order_number]),
+        )
+        order.refresh_from_db()
+        payment = Payment.objects.get(order=order)
+        self.assertEqual(payment.status, Payment.Status.SUCCESS)
+        self.assertIn("432198765432", payment.notes)
+        self.assertEqual(order.payment_status, Order.PaymentStatus.SUCCESS)
+        self.assertEqual(order.order_status, Order.OrderStatus.PLACED)

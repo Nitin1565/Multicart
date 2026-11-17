@@ -33,8 +33,8 @@ One unified checkout atomically generates:
 | **Frontend UI** | Django Templates + Bootstrap 5.3 + Vanilla JS | Responsive marketplace, customer, seller, and admin interfaces |
 | **Analytics** | Chart.js 4.4 | Seller revenue/commission charts & Admin GMV/status charts |
 | **Image Handling** | Pillow | Server-side image upload validation & demo card generation |
-| **Payments** | COD + Simulated Online + Razorpay Test Mode | Multi-mode payment handling with HMAC-SHA256 verification |
-| **Testing** | `pytest` + `pytest-django` | 33 automated tests across all 7 milestones |
+| **Payments** | COD + Simulated Online + Razorpay (UPI ID, QR & Test Mode) | Multi-mode payment handling with NPCI `upi://pay` QR (`qrcode`) & HMAC-SHA256 verification |
+| **Testing** | `pytest` + `pytest-django` | 35 automated tests across all 7 milestones |
 
 ---
 
@@ -168,7 +168,7 @@ Open `http://127.0.0.1:8000/` in your browser.
 
 ## 8. Running the Automated Test Suite
 
-Execute all 33 automated tests across all 7 milestones using `pytest`:
+Execute all 35 automated tests across all 7 milestones using `pytest`:
 
 ```powershell
 .\.venv\Scripts\pytest.exe -v

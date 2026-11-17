@@ -13,9 +13,14 @@
         </nav>
         <h1 class="h3 fw-bold mb-0">Parent Order {{ order.order_number }}</h1>
     </div>
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="badge badge-status-{{ order.payment_status }} fs-6">{{ order.get_payment_method_display }}: {{ order.get_payment_status_display }}</span>
         <span class="badge badge-status-{{ order.order_status }} fs-6">{{ order.get_order_status_display }}</span>
+        {% if order.payment_method == 'RAZORPAY' and order.payment_status != 'SUCCESS' and order.order_status != 'CANCELLED' %}
+            <a href="{% url 'payments:razorpay_pay' order.order_number %}" class="btn btn-primary btn-sm fw-semibold">
+                <i class="bi bi-qr-code-scan me-1"></i>Complete / Retry UPI Payment
+            </a>
+        {% endif %}
     </div>
 </div>
 

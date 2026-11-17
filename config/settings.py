@@ -151,10 +151,12 @@ DEFAULT_COMMISSION_PERCENT = Decimal(os.getenv("DEFAULT_COMMISSION_PERCENT", "10
 CURRENCY_SYMBOL = os.getenv("CURRENCY_SYMBOL", "₹")
 CURRENCY_CODE = os.getenv("CURRENCY_CODE", "INR")
 
-# Optional Razorpay Test Mode Credentials
+# Razorpay Test Mode & UPI Configuration
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "").strip()
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
 RAZORPAY_ENABLED = bool(RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET)
+MERCHANT_UPI_ID = os.getenv("MERCHANT_UPI_ID", "multicart.rzp@icici").strip()
+MERCHANT_UPI_NAME = os.getenv("MERCHANT_UPI_NAME", "MultiCart Marketplace").strip()
 
 # Security Hardening
 SESSION_COOKIE_HTTPONLY = True
