@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — Sold by {{ product.seller.store_name }} | MultiCart{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'catalog:product_list' %}">Marketplace</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'catalog:category_detail' product.category.slug %}">{{ product.category.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+    </ol>
+</nav>
+
+<div class="mc-card p-4 p-lg-5 mb-5">
+    <div class="row g-4 g-lg-5">
+        <!-- Product Image & Gallery -->
+        <div class="col-lg-5">
+            <div class="rounded-4 bg-light border d-flex align-items-center justify-content-center overflow-hidden mb-3" style="height: 360px;">
+                {% if product.image %}
+                    <img id="mainProductImage" src="{{ product.image.url }}" alt="{{ product.name }}" class="w-100 h-100" style="object-fit: contain;">
+                {% else %}
+                    <div class="text-center text-secondary p-4">
+                        <i class="bi bi-box-seam display-1 text-primary opacity-75 d-block mb-2"></i>
+                        <span class="fw-semibold">{{ product.name }}</span>
+                    </div>
+                {% endif %}
+            </div>
+            {% if gallery_images %}
+                <div class="d-flex gap-2 overflow-auto pb-2">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rounded border" style="width: 72px; height: 72px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src=this.src">
+                    {% endif %}
+                    {% for gimg in gallery_images %}
+                        <img src="{{ gimg.image.url }}" alt="{{ gimg.alt_text|default:product.name }}" class="rounded border" style="width: 72px; height: 72px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src=this.src">
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Product Details & Purchase Box -->
+        <div class="col-lg-7">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <a href="{% url 'catalog:seller_storefront' product.seller.slug %}" class="mc-seller-chip">
+                    <i class="bi bi-shop"></i>Sold by {{ product.seller.store_name }}
+                </a>
+                <span class="badge bg-light text-secondary border">SKU: {{ product.sku }}</span>
+                {% if product.review_count > 0 %}
+                    <span class="badge bg-warning text-dark">
+                        <i class="bi bi-star-fill me-1"></i>{{ product.average_rating }} ({{ product.review_count }} review{{ product.review_count|pluralize }})
+                    </span>
+                {% endif %}
+            </div>
+
+            <h1 class="h3 fw-bold mb-2">{{ product.name }}</h1>
+            <div class="display-6 fw-bold text-primary mb-3">{{ currency_symbol }}{{ product.price }}</div>
+
+            <p class="text-secondary mb-4">{{ product.description|linebreaksbr }}</p>
+
+            <div class="p-3 rounded-3 bg-light border mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-semibold">Availability:</span>
+                    {% if product.stock > 0 %}
+                        <span class="badge badge-status-APPROVED"><i class="bi bi-check-circle me-1"></i>In Stock ({{ product.stock }} available)</span>
+                    {% else %}
+                        <span class="badge badge-status-CANCELLED">Out of Stock</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-between align-items-center small text-muted">
+                    <span>Seller Storefront:</span>
+                    <a href="{% url 'catalog:seller_storefront' product.seller.slug %}" class="fw-semibold text-decoration-none">
+                        {{ product.seller.store_name }} &rarr;
+                    </a>
+                </div>
+            </div>
+
+            {% if product.is_purchasable %}
+                <form action="/cart/add/{{ product.id }}/" method="post" class="row g-2 align-items-center">
+                    {% csrf_token %}
+                    <div class="col-auto">
+                        <label for="qtyInput" class="visually-hidden">Quantity</label>
+                        <div class="input-group">
+                            <span class="input-group-text small">Qty</span>
+                            <input type="number" id="qtyInput" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control text-center" style="width: 85px;">
+                        </div>
+                    </div>
+                    <div class="col-sm-auto flex-grow-1">
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+                            <i class="bi bi-cart-plus me-2"></i>Add to Multi-Vendor Cart
+                        </button>
+                    </div>
+                </form>
+            {% else %}
+                <button class="btn btn-secondary btn-lg w-100" disabled>Currently Unavailable</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Customer Reviews Section -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-7">
+        <div class="mc-card p-4 h-100">
+            <h4 class="h5 fw-bold mb-3">Customer Reviews ({{ product.review_count }})</h4>
+            {% if reviews %}
+                <div class="d-grid gap-3">
+                    {% for review in reviews %}
+                        <div class="border-bottom pb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="fw-bold small">
+                                    {{ review.customer.full_name }}
+                                    {% if review.is_verified_purchase %}
+                                        <span class="badge bg-success-subtle text-success ms-1"><i class="bi bi-patch-check-fill me-1"></i>Verified Purchase</span>
+                                    {% endif %}
+                                </div>
+                                <span class="text-warning small fw-bold">
+                                    {{ review.rating }} / 5 <i class="bi bi-star-fill"></i>
+                                </span>
+                            </div>
+                            <p class="small text-secondary mb-1">{{ review.comment }}</p>
+                            <div class="text-muted" style="font-size: 0.75rem;">Reviewed on {{ review.created_at|date:"M d, Y" }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No reviews yet. Be the first customer to review this product!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="mc-card p-4 h-100">
+            <h5 class="fw-bold mb-2">{% if user_review %}Update Your Review{% else %}Write a Product Review{% endif %}</h5>
+            {% if user.is_authenticated %}
+                <form action="{% url 'catalog:submit_review' product.slug %}" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ review_form.rating.label }}</label>
+                        {{ review_form.rating }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ review_form.comment.label }}</label>
+                        {{ review_form.comment }}
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold">
+                        <i class="bi bi-send me-1"></i>{% if user_review %}Update Review{% else %}Submit Review{% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <p class="small text-muted mb-3">Please sign in to leave a rating and review for this product.</p>
+                <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-primary btn-sm">Sign In to Review</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if related_products %}
+<section>
+    <h4 class="h5 fw-bold mb-3">More in {{ product.category.name }}</h4>
+    <div class="row g-4">
+        {% for rel in related_products %}
+            <div class="col-sm-6 col-md-3">
+                {% include "includes/product_card.html" with product=rel %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

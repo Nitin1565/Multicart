@@ -12,3 +12,9 @@
 - Implemented Role-Based Access Control decorators & mixins (`customer_required`, `seller_required`, `approved_seller_required`, `admin_required`).
 - Built Customer Registration, Seller Registration/Onboarding, Login (by username or email), Logout, Profile/Address management, and Admin Seller Approval Queue.
 - Verified initial migrations, `manage.py check`, and Milestone 1 automated test suite (`tests/test_milestone1_foundation.py`).
+
+## Milestone 2 — Product Catalog (Completed)
+- Implemented `Category`, `Product`, `ProductImage`, and `Review` models in `apps.catalog` with `models.PROTECT` on `seller` and `category`, database indexes, and `UniqueConstraint` on `(customer, product)` reviews.
+- Implemented server-side image upload validation (`validate_product_image`) verifying file extension, size limit (5 MB), and Pillow image integrity.
+- Built Seller Product CRUD (`/catalog/seller/products/`) with strict seller ownership isolation (`seller=request.user.seller_profile`), soft deactivation, gallery image upload, and inline stock updates.
+- Built Public Marketplace listing (`/catalog/products/`), Search & Multi-Faceted Filtering, Category Detail, Seller Storefront (`/catalog/seller/<slug>/`), Product Detail (`/catalog/product/<slug>/`), and Verified Customer Reviews.

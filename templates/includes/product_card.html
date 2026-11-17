@@ -1,0 +1,57 @@
+<div class="mc-card mc-card-hover h-100 d-flex flex-column">
+    <a href="{% url 'catalog:product_detail' product.slug %}" class="mc-product-img-wrap text-decoration-none">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="text-center text-secondary p-3">
+                <i class="bi bi-box-seam display-5 d-block mb-1 text-primary opacity-75"></i>
+                <span class="small fw-medium">{{ product.category.name }}</span>
+            </div>
+        {% endif %}
+    </a>
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <a href="{% url 'catalog:seller_storefront' product.seller.slug %}" class="mc-seller-chip">
+                <i class="bi bi-shop"></i>{{ product.seller.store_name }}
+            </a>
+            {% if product.review_count > 0 %}
+                <span class="small text-warning fw-bold">
+                    <i class="bi bi-star-fill"></i> {{ product.average_rating }}
+                    <span class="text-muted fw-normal">({{ product.review_count }})</span>
+                </span>
+            {% endif %}
+        </div>
+
+        <h6 class="fw-bold mb-1">
+            <a href="{% url 'catalog:product_detail' product.slug %}" class="text-dark text-decoration-none">
+                {{ product.name }}
+            </a>
+        </h6>
+        <div class="small text-muted mb-2">{{ product.category.name }}</div>
+        <p class="small text-secondary mb-3 flex-grow-1">{{ product.description|truncatewords:14 }}</p>
+
+        <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+            <div>
+                <div class="fs-5 fw-bold text-dark">{{ currency_symbol }}{{ product.price }}</div>
+                <div class="small">
+                    {% if product.stock > 0 %}
+                        <span class="text-success fw-medium"><i class="bi bi-check-circle-fill me-1"></i>{{ product.stock }} in stock</span>
+                    {% else %}
+                        <span class="text-danger fw-medium"><i class="bi bi-x-circle-fill me-1"></i>Out of stock</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if product.is_purchasable %}
+                <form action="/cart/add/{{ product.id }}/" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold">
+                        <i class="bi bi-cart-plus me-1"></i>Add
+                    </button>
+                </form>
+            {% else %}
+                <button class="btn btn-outline-secondary btn-sm" disabled>Unavailable</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
