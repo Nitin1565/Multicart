@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Seller Registration & Onboarding — MultiCart{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-lg-8">
+        <div class="mc-card p-4 p-md-5">
+            <div class="mb-4">
+                <span class="badge bg-info text-dark mb-2"><i class="bi bi-shop me-1"></i>Merchant Onboarding</span>
+                <h2 class="h4 fw-bold mb-1">Register Your Independent Seller Storefront</h2>
+                <p class="text-muted small mb-0">
+                    Submit your store details for administrator verification. Once approved, you can list products and fulfill seller-specific orders.
+                </p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger small">
+                    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate data-prevent-double-submit>
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="{% if field.name in 'first_name,last_name,email,phone,username,gst_number' %}col-md-6{% else %}col-12{% endif %}">
+                            <label class="form-label fw-semibold small">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text small">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-4" data-loading-text="Submitting store application...">
+                    <i class="bi bi-send-check me-1"></i>Submit Seller Application
+                </button>
+            </form>
+
+            <hr class="my-4">
+            <div class="text-center small">
+                Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign In to Seller Hub</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

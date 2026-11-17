@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile & Address — MultiCart{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="mc-card p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 56px; height: 56px;">
+                    {{ user.username|slice:":1"|upper }}
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0">{{ user.full_name }}</h5>
+                    <div class="text-muted small">@{{ user.username }}</div>
+                    <span class="badge bg-primary mt-1">{{ user.get_role_display }}</span>
+                </div>
+            </div>
+            <hr>
+            <div class="d-grid gap-2">
+                <a href="{% url 'dashboard:customer_overview' %}" class="btn btn-outline-primary btn-sm text-start">
+                    <i class="bi bi-speedometer2 me-2"></i>Customer Dashboard
+                </a>
+                <a href="/orders/my-orders/" class="btn btn-outline-secondary btn-sm text-start">
+                    <i class="bi bi-box-seam me-2"></i>My Orders
+                </a>
+                {% if user.is_seller %}
+                    <a href="{% url 'accounts:seller_onboarding' %}" class="btn btn-outline-info btn-sm text-start">
+                        <i class="bi bi-shop me-2"></i>Seller Store Settings
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="mc-card p-4">
+            <h4 class="h5 fw-bold mb-1">Profile &amp; Default Shipping Address</h4>
+            <p class="text-muted small mb-4">
+                Your saved shipping address pre-fills checkout automatically. Orders store an immutable snapshot at checkout time.
+            </p>
+
+            <form method="post" novalidate data-prevent-double-submit>
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="{% if field.name in 'first_name,last_name,email,phone,city,state,postal_code,country' %}col-md-6{% else %}col-12{% endif %}">
+                            <label class="form-label fw-semibold small">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold" data-loading-text="Saving...">
+                        <i class="bi bi-check2-circle me-1"></i>Save Profile &amp; Address
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

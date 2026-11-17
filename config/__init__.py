@@ -1,0 +1,1 @@
+"""MultiCart project configuration package."""

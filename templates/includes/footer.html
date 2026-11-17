@@ -1,0 +1,44 @@
+<footer class="mc-footer py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <h5 class="text-white fw-bold mb-3">
+                    <i class="bi bi-bag-check-fill text-primary me-2"></i>MultiCart
+                </h5>
+                <p class="small mb-3">
+                    Multi-Vendor E-Commerce Marketplace built with Django 5.2 LTS.
+                    Shop across independent verified sellers in one unified cart and track each seller's fulfillment seamlessly.
+                </p>
+                <div class="small text-secondary">
+                    <i class="bi bi-shield-check text-success me-1"></i>Atomic Multi-Seller Order Splitting Engine
+                </div>
+            </div>
+            <div class="col-6 col-lg-2 offset-lg-1">
+                <h6 class="text-white fw-semibold mb-3">Marketplace</h6>
+                <ul class="list-unstyled small d-grid gap-2">
+                    <li><a href="{% url 'core:home' %}" class="text-decoration-none text-secondary">Home</a></li>
+                    <li><a href="/catalog/products/" class="text-decoration-none text-secondary">All Products</a></li>
+                    <li><a href="/cart/" class="text-decoration-none text-secondary">Shopping Cart</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6 class="text-white fw-semibold mb-3">Sell on MultiCart</h6>
+                <ul class="list-unstyled small d-grid gap-2">
+                    <li><a href="{% url 'accounts:register_seller' %}" class="text-decoration-none text-secondary">Seller Registration</a></li>
+                    <li><a href="{% url 'dashboard:seller_overview' %}" class="text-decoration-none text-secondary">Seller Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3">
+                <h6 class="text-white fw-semibold mb-3">Architecture Highlights</h6>
+                <p class="small mb-1"><i class="bi bi-check2 text-primary me-1"></i>1 Parent Order &rarr; N Seller Orders</p>
+                <p class="small mb-1"><i class="bi bi-check2 text-primary me-1"></i>Decimal Monetary Precision (INR)</p>
+                <p class="small mb-0"><i class="bi bi-check2 text-primary me-1"></i>Strict Object Ownership Guards</p>
+            </div>
+        </div>
+        <hr class="border-secondary my-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small">
+            <div>&copy; 2026 MultiCart Marketplace. All rights reserved.</div>
+            <div>Django 5.2 LTS &bull; SQLite (`db.sqlite3`) &bull; Bootstrap 5</div>
+        </div>
+    </div>
+</footer>

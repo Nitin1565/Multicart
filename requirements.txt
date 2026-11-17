@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+python-dotenv>=1.0.1,<2.0
+Pillow>=11.0.0
+razorpay>=1.4.2
+pytest>=8.3.0
+pytest-django>=4.9.0

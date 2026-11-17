@@ -1,0 +1,172 @@
+/* MultiCart Design System — Modern Multi-Vendor Marketplace */
+:root {
+    --mc-navy: #0f172a;
+    --mc-navy-light: #1e293b;
+    --mc-primary: #2563eb;
+    --mc-primary-hover: #1d4ed8;
+    --mc-accent: #f59e0b;
+    --mc-bg: #f8fafc;
+    --mc-surface: #ffffff;
+    --mc-border: #e2e8f0;
+    --mc-text: #0f172a;
+    --mc-muted: #64748b;
+    --mc-success: #10b981;
+    --mc-warning: #f59e0b;
+    --mc-danger: #ef4444;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--mc-bg);
+    color: var(--mc-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Navbar & Header */
+.mc-navbar {
+    background-color: var(--mc-navy);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
+}
+
+.mc-brand {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    font-size: 1.45rem;
+    color: #ffffff !important;
+}
+
+.mc-brand span {
+    color: #60a5fa;
+}
+
+.mc-subnav {
+    background-color: var(--mc-navy-light);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mc-subnav .nav-link {
+    color: #cbd5e1;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.45rem 0.85rem;
+    transition: color 0.15s ease;
+}
+
+.mc-subnav .nav-link:hover {
+    color: #ffffff;
+}
+
+/* Hero Section */
+.mc-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Cards */
+.mc-card {
+    background: var(--mc-surface);
+    border: 1px solid var(--mc-border);
+    border-radius: 0.85rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mc-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.mc-product-img-wrap {
+    height: 210px;
+    background-color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-top-left-radius: 0.85rem;
+    border-top-right-radius: 0.85rem;
+    position: relative;
+}
+
+.mc-product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Seller Badge */
+.mc-seller-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #1e40af;
+    background-color: #dbeafe;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+.mc-seller-chip:hover {
+    background-color: #bfdbfe;
+    color: #1e3a8a;
+}
+
+/* Status Badges */
+.badge-status-APPROVED,
+.badge-status-COMPLETED,
+.badge-status-DELIVERED,
+.badge-status-SUCCESS {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.badge-status-PENDING,
+.badge-status-PENDING_PAYMENT,
+.badge-status-NEW,
+.badge-status-INITIATED,
+.badge-status-PARTIALLY_FULFILLED {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-status-ACCEPTED,
+.badge-status-PROCESSING,
+.badge-status-PLACED,
+.badge-status-SHIPPED,
+.badge-status-IN_TRANSIT {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-status-REJECTED,
+.badge-status-SUSPENDED,
+.badge-status-CANCELLED,
+.badge-status-FAILED,
+.badge-status-LOST {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Stat Cards */
+.mc-stat-card {
+    border-left: 4px solid var(--mc-primary);
+}
+
+/* Footer */
+.mc-footer {
+    background-color: var(--mc-navy);
+    color: #94a3b8;
+    margin-top: 4rem;
+}
