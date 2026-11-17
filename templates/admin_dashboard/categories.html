@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Category Management — MultiCart Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Category Management</h1>
+        <p class="text-muted small mb-0">Create and manage marketplace product categories.</p>
+    </div>
+    <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Admin Overview</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="mc-card p-4">
+            <h5 class="fw-bold mb-3">Create Category</h5>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">Add Category</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="mc-card p-4">
+            <h5 class="fw-bold mb-3">Existing Categories</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Category</th>
+                            <th>Slug</th>
+                            <th>Products</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categories %}
+                            <tr>
+                                <td class="fw-bold">{{ cat.name }}</td>
+                                <td class="small text-muted">{{ cat.slug }}</td>
+                                <td>{{ cat.product_count }}</td>
+                                <td>
+                                    {% if cat.is_active %}
+                                        <span class="badge badge-status-APPROVED">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <form action="{% url 'dashboard:admin_category_toggle' cat.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            {% if cat.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No categories created yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

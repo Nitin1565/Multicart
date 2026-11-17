@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Complete Razorpay Payment — {{ order.order_number }} | MultiCart{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6">
+        <div class="mc-card p-4 p-md-5 text-center">
+            <span class="badge bg-primary mb-2">Razorpay Test Mode</span>
+            <h2 class="h4 fw-bold mb-2">Complete Payment for {{ order.order_number }}</h2>
+            <p class="text-muted small mb-4">
+                Amount Payable: <strong class="text-dark fs-5">{{ currency_symbol }}{{ order.grand_total }}</strong>
+                across {{ order.seller_orders.count }} Seller Sub-Order(s).
+            </p>
+
+            {% if razorpay_key_id %}
+                <button id="rzp-button1" class="btn btn-primary btn-lg w-100 fw-semibold mb-3">
+                    Pay with Razorpay ({{ currency_symbol }}{{ order.grand_total }})
+                </button>
+                <form id="rzpVerifyForm" action="{% url 'payments:razorpay_verify' order.order_number %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+                    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+                    <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+                </form>
+                <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+                <script>
+                    var options = {
+                        "key": "{{ razorpay_key_id }}",
+                        "amount": "{{ amount_paise }}",
+                        "currency": "INR",
+                        "name": "MultiCart Marketplace",
+                        "description": "Order {{ order.order_number }}",
+                        "order_id": "{{ payment.provider_order_id }}",
+                        "handler": function (response) {
+                            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+                            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+                            document.getElementById('rzpVerifyForm').submit();
+                        }
+                    };
+                    var rzp1 = new Razorpay(options);
+                    document.getElementById('rzp-button1').onclick = function(e) {
+                        rzp1.open();
+                        e.preventDefault();
+                    };
+                </script>
+            {% else %}
+                <div class="alert alert-info small">
+                    Razorpay Test API keys are not configured in `.env`. Please use COD or Instant Demo Online Payment.
+                </div>
+            {% endif %}
+
+            <a href="{% url 'orders:customer_order_detail' order.order_number %}" class="btn btn-outline-secondary btn-sm">
+                View Order Details
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

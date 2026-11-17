@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Product Moderation — MultiCart Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Marketplace Product Moderation</h1>
+        <p class="text-muted small mb-0">Inspect and moderate products listed across all independent sellers.</p>
+    </div>
+    <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Admin Overview</a>
+</div>
+
+<div class="mc-card p-4">
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search product name...">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Seller Store</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Visibility</th>
+                    <th class="text-end">Moderation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prod in products %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ prod.name }}</div>
+                            <div class="small text-muted">SKU: {{ prod.sku }}</div>
+                        </td>
+                        <td>{{ prod.seller.store_name }}</td>
+                        <td class="small">{{ prod.category.name }}</td>
+                        <td class="fw-semibold">{{ currency_symbol }}{{ prod.price }}</td>
+                        <td>{{ prod.stock }}</td>
+                        <td>
+                            {% if prod.is_approved_by_admin and prod.is_active %}
+                                <span class="badge badge-status-APPROVED">Live</span>
+                            {% elif not prod.is_approved_by_admin %}
+                                <span class="badge badge-status-REJECTED">Hidden by Admin</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Seller Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <form action="{% url 'dashboard:admin_product_moderate' prod.id %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if prod.is_approved_by_admin %}btn-outline-danger{% else %}btn-success{% endif %}">
+                                    {% if prod.is_approved_by_admin %}Hide Listing{% else %}Approve Listing{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No products found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

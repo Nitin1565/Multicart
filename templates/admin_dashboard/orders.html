@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Order & Payment Monitoring — MultiCart Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Marketplace Order &amp; Commission Monitoring</h1>
+        <p class="text-muted small mb-0">Inspect parent orders, seller-specific child order splits, commission deductions, and payment records.</p>
+    </div>
+    <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Admin Overview</a>
+</div>
+
+<div class="mc-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Parent Orders &amp; Child SellerOrder Breakdown</h5>
+    {% if orders %}
+        <div class="d-grid gap-3">
+            {% for ord in orders %}
+                <div class="border rounded-3 p-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <div>
+                            <span class="fw-bold fs-6 me-2">{{ ord.order_number }}</span>
+                            <span class="small text-muted">Customer: {{ ord.customer.full_name }} ({{ ord.customer.email }})</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge badge-status-{{ ord.payment_status }}">{{ ord.get_payment_method_display }}: {{ ord.get_payment_status_display }}</span>
+                            <span class="badge badge-status-{{ ord.order_status }}">{{ ord.get_order_status_display }}</span>
+                            <span class="fw-bold text-primary ms-2">Grand Total: {{ currency_symbol }}{{ ord.grand_total }}</span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Child SellerOrder #</th>
+                                    <th>Seller Store</th>
+                                    <th>Items</th>
+                                    <th>Seller Subtotal</th>
+                                    <th>Platform Commission</th>
+                                    <th>Seller Net Amount</th>
+                                    <th>Fulfillment Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for so in ord.seller_orders.all %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ so.seller_order_number }}</td>
+                                        <td>{{ so.seller.store_name }}</td>
+                                        <td>{{ so.items.count }}</td>
+                                        <td>{{ currency_symbol }}{{ so.subtotal }}</td>
+                                        <td class="text-primary fw-semibold">{{ currency_symbol }}{{ so.commission_amount }} ({{ so.commission_rate }}%)</td>
+                                        <td class="text-success fw-semibold">{{ currency_symbol }}{{ so.seller_net_amount }}</td>
+                                        <td><span class="badge badge-status-{{ so.status }}">{{ so.get_status_display }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted small mb-0">No orders placed yet.</p>
+    {% endif %}
+</div>
+
+<div class="mc-card p-4">
+    <h5 class="fw-bold mb-3">Payment Audit Log</h5>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order #</th>
+                    <th>Provider</th>
+                    <th>Provider Order ID</th>
+                    <th>Payment ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pay in payments %}
+                    <tr>
+                        <td class="fw-bold">{{ pay.order.order_number }}</td>
+                        <td>{{ pay.get_provider_display }}</td>
+                        <td class="small font-monospace">{{ pay.provider_order_id }}</td>
+                        <td class="small font-monospace">{{ pay.provider_payment_id|default:"—" }}</td>
+                        <td class="fw-semibold">{{ currency_symbol }}{{ pay.amount }}</td>
+                        <td><span class="badge badge-status-{{ pay.status }}">{{ pay.get_status_display }}</span></td>
+                        <td class="small text-muted">{{ pay.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center py-3 text-muted">No payment records yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

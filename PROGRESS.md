@@ -37,3 +37,9 @@
 - Built Customer Order Confirmation, Order History, and Parent Order Detail pages (`/orders/<order_number>/`).
 - Built Seller Incoming Order Queue (`/orders/seller/orders/`) and Seller Sub-Order Fulfillment Detail (`/orders/seller/orders/<seller_order_number>/`) with strict seller ownership isolation.
 - Verified Milestone 5 automated tests (`tests/test_milestone5_order_management.py`).
+
+## Milestone 6 — Administration, Commissions & Payments (Completed)
+- Implemented `Payment` model in `apps.payments` and `PaymentService` supporting Cash on Delivery (`COD`), Instant Demo Online Payment (`DEMO_ONLINE`), and Razorpay Test Mode (`RAZORPAY`) with server-side HMAC-SHA256 signature verification and idempotency guards.
+- Upgraded Custom Platform Admin Dashboard (`/dashboard/admin/`) with GMV, Commission Revenue, and Seller Net Payout KPIs, Chart.js analytics, Seller Approval Queue, Product Moderation, Category Management, Order/Payment Monitoring, and Commission Settings.
+- Upgraded Seller Dashboard (`/dashboard/seller/`) with Chart.js Revenue/Commission/Net Earnings analytics and Order Status distribution charts.
+- Verified Milestone 6 automated tests (`tests/test_milestone6_admin_payments.py`).
