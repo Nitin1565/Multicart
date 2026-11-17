@@ -24,3 +24,9 @@
 - Implemented `CartService` supporting adding products, updating quantities, removing items, validating live stock/active/seller approval status, grouping items by seller, and calculating `Decimal` seller subtotals and parent grand total.
 - Built Seller-Grouped Shopping Cart UI (`/cart/`) and Unified Multi-Vendor Checkout Address & Review Page (`/cart/checkout/`) with server-generated idempotency keys.
 - Verified Milestone 3 automated tests (`tests/test_milestone3_cart.py`).
+
+## Milestone 4 — Multi-Vendor Order Splitting Engine (Completed)
+- Implemented `Order`, `SellerOrder`, and `OrderItem` models in `apps.orders` with `UniqueConstraint(fields=['order', 'seller'])`, `PROTECT` foreign keys, and immutable shipping address and item price/name snapshots.
+- Implemented `CommissionService` and `CheckoutService` executing inside `transaction.atomic()` with `select_for_update()` and atomic conditional `F('stock')` deduction (`Product.objects.filter(pk=..., stock__gte=qty).update(stock=F('stock') - qty)`).
+- Implemented idempotency protection via `Order.idempotency_key` to prevent duplicate checkouts.
+- Verified Milestone 4 automated tests (`tests/test_milestone4_order_splitting.py`), including the 3-seller split test (`₹12,000` -> `₹2,500` + `₹1,500` + `₹8,000`), insufficient stock rollback, snapshot preservation, and idempotency check.
