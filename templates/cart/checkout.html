@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Unified Multi-Vendor Checkout — MultiCart{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Unified Multi-Vendor Checkout</h1>
+        <p class="text-muted small mb-0">
+            One checkout creates <strong>1 Parent Order</strong> and <strong>{{ summary.seller_count }} independent Seller Order(s)</strong>.
+        </p>
+    </div>
+    <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Cart</a>
+</div>
+
+<form method="post" action="{% url 'cart:checkout' %}" novalidate data-prevent-double-submit>
+    {% csrf_token %}
+    {{ form.idempotency_key }}
+
+    <div class="row g-4">
+        <!-- Shipping Address & Payment Choice -->
+        <div class="col-lg-7">
+            <div class="mc-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-primary me-2"></i>1. Shipping Address Snapshot</h5>
+                <p class="text-muted small mb-3">
+                    This address will be snapshotted permanently onto your Parent Order so future profile changes never alter this order's destination.
+                </p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.full_name.label }}</label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.phone.label }}</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.country.label }}</label>
+                        {{ form.country }}
+                        {% if form.country.errors %}<div class="text-danger small mt-1">{{ form.country.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.address_line1.label }}</label>
+                        {{ form.address_line1 }}
+                        {% if form.address_line1.errors %}<div class="text-danger small mt-1">{{ form.address_line1.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.address_line2.label }}</label>
+                        {{ form.address_line2 }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">{{ form.city.label }}</label>
+                        {{ form.city }}
+                        {% if form.city.errors %}<div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">{{ form.state.label }}</label>
+                        {{ form.state }}
+                        {% if form.state.errors %}<div class="text-danger small mt-1">{{ form.state.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">{{ form.postal_code.label }}</label>
+                        {{ form.postal_code }}
+                        {% if form.postal_code.errors %}<div class="text-danger small mt-1">{{ form.postal_code.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.order_notes.label }}</label>
+                        {{ form.order_notes }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mc-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-credit-card-2-front-fill text-primary me-2"></i>2. Payment Method</h5>
+                <div class="d-grid gap-2">
+                    {% for radio in form.payment_method %}
+                        <label class="border rounded-3 p-3 d-flex align-items-center gap-3 bg-light" style="cursor: pointer;">
+                            {{ radio.tag }}
+                            <span class="fw-semibold small">{{ radio.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% if form.payment_method.errors %}
+                    <div class="text-danger small mt-2">{{ form.payment_method.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Seller-Grouped Order Splitting Preview & Submit -->
+        <div class="col-lg-5">
+            <div class="mc-card p-4 sticky-top" style="top: 1.5rem;">
+                <h5 class="fw-bold mb-3">3. Multi-Seller Order Split Breakdown</h5>
+                <p class="small text-muted mb-3">
+                    All prices and subtotals are verified directly from the database.
+                </p>
+
+                {% for group in summary.seller_groups %}
+                    <div class="border rounded-3 p-3 mb-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold small text-primary">
+                                <i class="bi bi-shop me-1"></i>Child Order #{{ forloop.counter }}: {{ group.seller.store_name }}
+                            </span>
+                            <span class="badge bg-white text-dark border">{{ currency_symbol }}{{ group.subtotal }}</span>
+                        </div>
+                        {% for line in group.items %}
+                            <div class="d-flex justify-content-between small text-muted py-1">
+                                <span>{{ line.quantity }} &times; {{ line.product.name }}</span>
+                                <span class="fw-medium text-dark">{{ currency_symbol }}{{ line.line_total }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <div class="border-top pt-3">
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Items Subtotal ({{ summary.total_items }} item{{ summary.total_items|pluralize }})</span>
+                        <span class="fw-semibold">{{ currency_symbol }}{{ summary.subtotal }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Shipping Total</span>
+                        <span class="fw-semibold">
+                            {% if summary.shipping_total == 0 %}
+                                <span class="text-success">FREE</span>
+                            {% else %}
+                                {{ currency_symbol }}{{ summary.shipping_total }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top mb-4">
+                        <span class="fw-bold fs-5">Parent Grand Total</span>
+                        <span class="fw-bold fs-4 text-primary">{{ currency_symbol }}{{ summary.grand_total }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold" data-loading-text="Splitting & Placing Order...">
+                        <i class="bi bi-lock-fill me-2"></i>Place Order ({{ currency_symbol }}{{ summary.grand_total }})
+                    </button>
+                    <div class="text-center small text-muted mt-2">
+                        <i class="bi bi-shield-lock me-1"></i>Protected by atomic database transaction &amp; idempotency token
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

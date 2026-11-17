@@ -18,3 +18,9 @@
 - Implemented server-side image upload validation (`validate_product_image`) verifying file extension, size limit (5 MB), and Pillow image integrity.
 - Built Seller Product CRUD (`/catalog/seller/products/`) with strict seller ownership isolation (`seller=request.user.seller_profile`), soft deactivation, gallery image upload, and inline stock updates.
 - Built Public Marketplace listing (`/catalog/products/`), Search & Multi-Faceted Filtering, Category Detail, Seller Storefront (`/catalog/seller/<slug>/`), Product Detail (`/catalog/product/<slug>/`), and Verified Customer Reviews.
+
+## Milestone 3 — Shopping Cart & Checkout Prep (Completed)
+- Implemented `Cart` and `CartItem` models in `apps.cart` with `UniqueConstraint(fields=['cart', 'product'])`.
+- Implemented `CartService` supporting adding products, updating quantities, removing items, validating live stock/active/seller approval status, grouping items by seller, and calculating `Decimal` seller subtotals and parent grand total.
+- Built Seller-Grouped Shopping Cart UI (`/cart/`) and Unified Multi-Vendor Checkout Address & Review Page (`/cart/checkout/`) with server-generated idempotency keys.
+- Verified Milestone 3 automated tests (`tests/test_milestone3_cart.py`).

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Multi-Vendor Shopping Cart — MultiCart{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Your Multi-Vendor Shopping Cart</h1>
+        <p class="text-muted small mb-0">
+            Items are grouped by independent seller. Complete <strong>one unified checkout</strong> and we will split fulfillment automatically.
+        </p>
+    </div>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Continue Shopping
+    </a>
+</div>
+
+{% if summary.has_validation_errors %}
+    <div class="alert alert-danger shadow-sm border-0 mb-4">
+        <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i>Please resolve the following inventory issues before checkout:</div>
+        <ul class="mb-0 small">
+            {% for err in summary.validation_errors %}
+                <li>{{ err }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+{% if not summary.is_empty %}
+    <div class="row g-4">
+        <!-- Seller-Grouped Cart Lines -->
+        <div class="col-lg-8">
+            {% for group in summary.seller_groups %}
+                <div class="mc-card mb-4 overflow-hidden">
+                    <div class="bg-light px-4 py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary"><i class="bi bi-shop me-1"></i>Seller Shipment {{ forloop.counter }} of {{ summary.seller_count }}</span>
+                            <a href="{% url 'catalog:seller_storefront' group.seller.slug %}" class="fw-bold text-dark text-decoration-none">
+                                {{ group.seller.store_name }}
+                            </a>
+                        </div>
+                        <div class="small text-muted">
+                            Seller Subtotal: <strong class="text-dark">{{ currency_symbol }}{{ group.subtotal }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="p-4">
+                        {% for line in group.items %}
+                            <div class="row align-items-center g-3 {% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+                                <div class="col-sm-5">
+                                    <div class="fw-bold">
+                                        <a href="{% url 'catalog:product_detail' line.product.slug %}" class="text-dark text-decoration-none">
+                                            {{ line.product.name }}
+                                        </a>
+                                    </div>
+                                    <div class="small text-muted">
+                                        Unit Price: {{ currency_symbol }}{{ line.unit_price }} &bull; Stock: {{ line.product.stock }}
+                                    </div>
+                                    {% if not line.is_valid %}
+                                        {% for err in line.errors %}
+                                            <div class="text-danger small fw-semibold mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-6 col-sm-4">
+                                    <form action="{% url 'cart:cart_update' line.cart_item.id %}" method="post" class="d-flex align-items-center gap-1">
+                                        {% csrf_token %}
+                                        <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ line.product.stock }}" class="form-control form-control-sm text-center" style="width: 72px;">
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
+                                    </form>
+                                </div>
+
+                                <div class="col-6 col-sm-3 text-end">
+                                    <div class="fw-bold fs-6">{{ currency_symbol }}{{ line.line_total }}</div>
+                                    <form action="{% url 'cart:cart_remove' line.cart_item.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none small">
+                                            <i class="bi bi-trash me-1"></i>Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Combined Checkout Summary -->
+        <div class="col-lg-4">
+            <div class="mc-card p-4 sticky-top" style="top: 1.5rem;">
+                <h5 class="fw-bold mb-3">Unified Checkout Summary</h5>
+
+                <div class="p-3 rounded-3 bg-light border mb-3 small">
+                    <div class="fw-semibold text-primary mb-2">
+                        <i class="bi bi-diagram-3-fill me-1"></i>Order Splitting Preview
+                    </div>
+                    {% for group in summary.seller_groups %}
+                        <div class="d-flex justify-content-between py-1 {% if not forloop.last %}border-bottom{% endif %}">
+                            <span class="text-muted">{{ group.seller.store_name }} ({{ group.item_count }} item{{ group.item_count|pluralize }})</span>
+                            <span class="fw-semibold">{{ currency_symbol }}{{ group.subtotal }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Total Items ({{ summary.total_items }}) across {{ summary.seller_count }} Seller(s)</span>
+                    <span class="fw-semibold">{{ currency_symbol }}{{ summary.subtotal }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Combined Shipping</span>
+                    <span class="fw-semibold">
+                        {% if summary.shipping_total == 0 %}
+                            <span class="text-success">FREE</span>
+                        {% else %}
+                            {{ currency_symbol }}{{ summary.shipping_total }}
+                        {% endif %}
+                    </span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-bold fs-5">Parent Order Total</span>
+                    <span class="fw-bold fs-4 text-primary">{{ currency_symbol }}{{ summary.grand_total }}</span>
+                </div>
+
+                {% if summary.has_validation_errors %}
+                    <button class="btn btn-secondary w-100 py-2 fw-semibold" disabled>
+                        Resolve Stock Issues to Checkout
+                    </button>
+                {% else %}
+                    <a href="{% url 'cart:checkout' %}" class="btn btn-primary btn-lg w-100 fw-semibold">
+                        Proceed to Unified Checkout &rarr;
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <i class="bi bi-cart-x display-4 text-muted mb-3 d-block"></i>
+        <h4 class="fw-bold">Your Shopping Cart is Empty</h4>
+        <p class="text-muted mb-4">Add products from one or more independent sellers to see MultiCart's seller grouping in action.</p>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-primary px-4">Explore Marketplace Products</a>
+    </div>
+{% endif %}
+{% endblock %}
