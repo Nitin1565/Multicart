@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ campaign.title }} — Seller Campaign Monitor{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">{{ campaign.title }}</h1>
+                <p class="text-muted small mb-0">{{ campaign.product.name }} &bull; Group Price {{ currency_symbol }}{{ campaign.group_price }} (Ref {{ currency_symbol }}{{ campaign.reference_price }})</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge badge-status-{{ campaign.status }} fs-6">{{ campaign.get_status_display }}</span>
+                <a href="{% url 'groupbuy:seller_campaign_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Campaigns</a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="mc-card p-3">
+                    <div class="small text-muted fw-bold text-uppercase">Commitments Progress</div>
+                    <div class="fs-4 fw-bold">{{ campaign.active_commitments_count }} / {{ campaign.min_participants }}</div>
+                    <div class="small text-muted">Max capacity: {{ campaign.max_participants }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mc-card p-3">
+                    <div class="small text-muted fw-bold text-uppercase">Paid Confirmed Orders</div>
+                    <div class="fs-4 fw-bold text-success">{{ campaign.paid_participants_count }}</div>
+                    <div class="small text-muted">Units committed: {{ campaign.committed_quantity }} / {{ campaign.campaign_stock_limit }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mc-card p-3">
+                    <div class="small text-muted fw-bold text-uppercase mb-2">Seller Controls</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if campaign.status == 'DRAFT' %}
+                            <form action="{% url 'groupbuy:seller_campaign_activate' campaign.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Activate Now</button>
+                            </form>
+                        {% endif %}
+                        {% if campaign.status not in 'SUCCESSFUL,FAILED,EXPIRED,CANCELLED' %}
+                            <form action="{% url 'groupbuy:seller_campaign_cancel' campaign.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="reason" value="Cancelled by seller.">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel Campaign</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mc-card p-4">
+            <h5 class="h6 fw-bold mb-3">Participant Commitments &amp; Payment Status</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th class="text-center">Qty</th>
+                            <th>Locked Price</th>
+                            <th>Status</th>
+                            <th>Order #</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in participations %}
+                            <tr>
+                                <td class="small fw-semibold">{{ p.customer.full_name }} (@{{ p.customer.username }})</td>
+                                <td class="text-center">{{ p.quantity }}</td>
+                                <td class="fw-semibold">{{ currency_symbol }}{{ p.committed_unit_price }}</td>
+                                <td><span class="badge badge-status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+                                <td class="small">{{ p.order.order_number|default:"Pending Payment" }}</td>
+                                <td class="small text-muted">{{ p.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No participants joined yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

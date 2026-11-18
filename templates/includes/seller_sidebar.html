@@ -45,6 +45,14 @@
             <a href="{% url 'orders:seller_return_list' %}" class="mc-sidebar-link" data-match-path="{% url 'orders:seller_return_list' %}">
                 <i class="bi bi-arrow-return-left"></i><span>Return Requests</span>
             </a>
+            <a href="{% url 'groupbuy:seller_campaign_list' %}" class="mc-sidebar-link" data-match-path="{% url 'groupbuy:seller_campaign_list' %}">
+                <i class="bi bi-people-fill"></i><span>Group Buying</span>
+            </a>
+            {% if seller.is_authorized_refurbisher or user.is_refurbisher %}
+                <a href="{% url 'circular:seller_trade_in_list' %}" class="mc-sidebar-link" data-match-path="{% url 'circular:seller_trade_in_list' %}">
+                    <i class="bi bi-recycle"></i><span>Trade-In &amp; Refurbish</span>
+                </a>
+            {% endif %}
             <a href="{% url 'dashboard:seller_finances' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:seller_finances' %}">
                 <i class="bi bi-wallet2"></i><span>Finances &amp; Analytics</span>
             </a>

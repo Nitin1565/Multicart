@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     "apps.payments",
     "apps.shipping",
     "apps.dashboard",
+    "apps.groupbuy",
+    "apps.circular",
 ]
 
 MIDDLEWARE = [

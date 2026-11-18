@@ -294,6 +294,13 @@ class PaymentService:
                         order.order_status = Order.OrderStatus.PLACED
                     order.save(update_fields=["payment_status", "order_status", "updated_at"])
 
+                    try:
+                        from apps.groupbuy.services import GroupBuyService
+
+                        GroupBuyService.confirm_paid_order(order)
+                    except Exception:
+                        pass
+
         if failure_error_message:
             raise PaymentVerificationError(failure_error_message)
 

@@ -47,6 +47,11 @@
                     <i class="bi bi-shop"></i>Sold by {{ product.seller.store_name }}
                 </a>
                 <span class="badge bg-light text-secondary border">SKU: {{ product.sku }}</span>
+                {% if product.condition != 'NEW' %}
+                    <span class="badge" style="background: var(--mc-lavender-soft); color: var(--mc-navy);">
+                        <i class="bi bi-recycle me-1"></i>{{ product.get_condition_display }}{% if product.refurbished_grade %} &bull; {{ product.get_refurbished_grade_display }}{% endif %}
+                    </span>
+                {% endif %}
                 {% if product.review_count > 0 %}
                     <span class="badge" style="background: var(--mc-peach-soft); color: #7C2D12;">
                         <i class="bi bi-star-fill text-warning me-1"></i>{{ product.average_rating }} ({{ product.review_count }} review{{ product.review_count|pluralize }})
@@ -58,6 +63,25 @@
             <div class="display-6 fw-bold mb-3" style="color: var(--mc-navy);">{{ currency_symbol }}{{ product.price }}</div>
 
             <p class="text-secondary mb-4">{{ product.description|linebreaksbr }}</p>
+
+            {% if product.condition != 'NEW' %}
+                <div class="mc-card p-3 mb-4" style="background: var(--mc-lavender-soft);">
+                    <div class="fw-bold small text-dark mb-1">
+                        <i class="bi bi-patch-check-fill text-primary me-1"></i>
+                        {{ product.get_condition_display }}{% if product.refurbished_grade %} &bull; Grade: {{ product.get_refurbished_grade_display }}{% endif %}
+                    </div>
+                    {% if product.original_model %}
+                        <div class="small text-secondary">Original Model: <strong>{{ product.original_model }}</strong></div>
+                    {% endif %}
+                    <div class="small text-secondary">
+                        Warranty: <strong>{{ product.warranty_months }} month{{ product.warranty_months|pluralize }}</strong> &bull;
+                        Returns: <strong>{% if product.is_return_eligible %}Return Eligible{% else %}Final Sale{% endif %}</strong>
+                    </div>
+                    {% if product.inspection_summary %}
+                        <div class="small text-muted mt-1">{{ product.inspection_summary }}</div>
+                    {% endif %}
+                </div>
+            {% endif %}
 
             <div class="mc-clay-inset p-3 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-2">

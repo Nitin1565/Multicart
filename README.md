@@ -27,6 +27,10 @@ One unified checkout atomically generates:
 - **Seller Workspace**: Product Variants (`ProductVariant` with SKU/price/stock overrides), immutable `InventoryTransaction` stock ledger & low-stock alerts, 8-step fulfillment status workflow (`NEW -> ACCEPTED -> PROCESSING -> PACKED -> SHIPPED -> OUT_FOR_DELIVERY -> DELIVERED -> COMPLETED`), `OrderStatusHistory` timeline, downloadable **PDF Packing Slips**, Return Request approvals & single-restock refund processing, double-entry-style `SellerLedgerEntry` (`PENDING` vs `AVAILABLE` balances), date-filtered Finances & Analytics with Chart.js, and CSV sales export.
 - **Administrator Governance Console**: Marketplace KPIs & refunds tracking, per-seller `commission_rate_override`, promotional Coupon management, Review moderation queue, Return dispute overrides, Support Ticket desk, configurable `tax_percent` & `return_window_days`, Commission CSV export, and immutable `AdminAuditLog` change tracking.
 
+### Signature Differentiators (Group Buying & Circular Commerce)
+- **Community Group Buying (`apps.groupbuy`)**: Sellers create time-boxed collective deals (`GroupBuyingCampaign`) with minimum/maximum participants, stock limits, and discounted `group_price`. Customers join (`COMMITTED`), leave before target lock (`LEFT`), share deal URLs, and only convert into confirmed `Order`/`SellerOrder`/`OrderItem` rows (`status=PAID`) once verified payment completes within the post-target `PAYMENT_PENDING` window. Unpaid/expired windows automatically close (`FAILED`/`EXPIRED`) and restock/refund any prior paid orders honestly.
+- **Circular Commerce — Trade-In & Refurbished Catalog (`apps.circular`)**: Customers submit used devices (`TradeInRequest` + `TradeInImage`) for deterministic `ValuationEngine` estimates. Admin-authorized refurbishers (`SellerProfile.is_authorized_refurbisher`) accept assignments, record `TradeInInspection` evidence, and issue time-bound `TradeInOffer` proposals. Upon customer acceptance (`OFFER_ACCEPTED`), a `PENDING` ledger credit waits until physical handover completes (`COMPLETED`), releasing spendable credit in the append-only `MarketplaceCreditTransaction` ledger and allowing sellers to publish `REFURBISHED` / `USED` listings searchable via `condition` filters.
+
 ---
 
 ## 2. Technology Stack
@@ -68,6 +72,42 @@ erDiagram
     SellerOrder ||--o{ ReturnRequest : "receives (1:N)"
     SellerOrder ||--o| Shipment : "shipped via (1:1)"
     ReturnRequest ||--o| RefundRecord : "settles via (1:1)"
+    SellerProfile ||--o{ GroupBuyingCampaign : "runs (1:N)"
+    Product ||--o{ GroupBuyingCampaign : "discounted in (1:N)"
+    GroupBuyingCampaign ||--o{ GroupBuyingParticipation : "gathers (1:N)"
+    GroupBuyingParticipation |o--o| Order : "confirms into"
+    User ||--o{ TradeInRequest : "submits (1:N)"
+    TradeInRequest ||--o| TradeInInspection : "verified via (1:1)"
+    TradeInRequest ||--o| TradeInOffer : "priced via (1:1)"
+    TradeInRequest ||--o{ MarketplaceCreditTransaction : "issues (1:N)"
+    TradeInRequest |o--o| Product : "refurbished into"
+```
+
+### Signature Workflow Diagrams
+
+#### Group Buying Campaign State Machine
+```mermaid
+flowchart LR
+    DRAFT --> SCHEDULED --> ACTIVE
+    DRAFT --> ACTIVE
+    ACTIVE -->|"min_participants reached"| TARGET_REACHED --> PAYMENT_PENDING
+    ACTIVE -->|"end_at reached below target"| EXPIRED
+    PAYMENT_PENDING -->|"paid_count >= min_participants"| SUCCESSFUL
+    PAYMENT_PENDING -->|"deadline expires below paid target"| FAILED
+    DRAFT --> CANCELLED
+    ACTIVE --> CANCELLED
+    PAYMENT_PENDING --> CANCELLED
+```
+
+#### Circular Commerce Trade-In & Refurbishment Flow
+```mermaid
+flowchart LR
+    SUBMITTED -->|"Authorized Refurbisher claims"| UNDER_INSPECTION
+    UNDER_INSPECTION -->|"Inspection + Final Offer"| OFFER_MADE
+    OFFER_MADE -->|"Accepted -> PENDING Ledger"| OFFER_ACCEPTED
+    OFFER_MADE -->|"Declined / Timed Out"| OFFER_REJECTED["OFFER_REJECTED / OFFER_EXPIRED"]
+    OFFER_ACCEPTED -->|"Handover Confirmed -> AVAILABLE Credit"| COMPLETED
+    COMPLETED -->|"Optional Link"| REFURB["Certified Refurbished Product Listing"]
 ```
 
 ---
@@ -177,7 +217,7 @@ Open `http://127.0.0.1:8000/` in your browser.
 
 ## 8. Running the Automated Test Suite
 
-Execute the automated test suite (`tests/test_milestone*.py` and `tests/test_professional_upgrade.py`) using `pytest`:
+Execute the full automated test suite (`tests/test_milestone*.py`, `tests/test_professional_upgrade.py`, `tests/test_signature_group_buying.py`, and `tests/test_signature_circular_commerce.py`) using `pytest`:
 
 ```powershell
 .\.venv\Scripts\pytest.exe -v
@@ -186,3 +226,28 @@ Or via Django's test runner:
 ```powershell
 .\.venv\Scripts\python.exe manage.py test tests
 ```
+
+---
+
+## 9. Signature Modules: Migration Summary, Known Limitations & Demo Guide
+
+### Migration Summary (Signature Features)
+- `core.0003_alter_notification_category` (`GROUP_BUY`, `TRADE_IN`, `CREDIT` notification categories)
+- `groupbuy.0001_initial` (`GroupBuyingCampaign`, `GroupBuyingParticipation`, unique customer-per-campaign constraint & indexes)
+- `accounts.0003_sellerprofile_is_authorized_refurbisher`
+- `catalog.0003_product_condition_product_inspection_summary_and_more` (`condition`, `refurbished_grade`, `original_model`, `inspection_summary`, `warranty_months`, `is_return_eligible`)
+- `circular.0001_initial` (`ValuationRule`, `TradeInRequest`, `TradeInImage`, `TradeInInspection`, `TradeInOffer`, `MarketplaceCreditTransaction`)
+
+### Known Limitations
+1. **SQLite Concurrency & Write Locking**: SQLite serializes writes at the database level rather than providing PostgreSQL row locks (`SELECT ... FOR UPDATE`). New signature services avoid `select_for_update()` and use `@transaction.atomic` combined with conditional SQL `UPDATE` guards (`stock__gte=qty`, conditional `.update(status=...) == 1`) so inventory cannot go negative and offers cannot be double-accepted.
+2. **Lazy Timer Evaluation (No External Celery Beat Worker)**: Group buying start/end and payment-window expirations are evaluated idempotently on access/action via `GroupBuyService.evaluate_campaign_timers()` so no Redis/Celery daemon is required for local SQLite runs.
+3. **Marketplace Credit MVP & Gateway Refunds**: Trade-in payouts operate via an append-only `MarketplaceCreditTransaction` ledger rather than external bank disbursement APIs. Razorpay refunds recorded during group-buy failures only mark `PROCESSED` if live Razorpay credentials return an API refund ID; otherwise `RefundRecord.status` honestly stays `PENDING` (`RAZORPAY_API`).
+
+### Signature Features Demonstration Steps
+1. **Group Buying (`/group-buy/`)**:
+   - Approved Seller visits `/group-buy/seller/campaigns/create/`, creates a campaign on an active product (`group_price < reference_price`), and shares `/group-buy/campaigns/<slug>/`.
+   - Two+ customers commit via **Join Collective Deal**; once `min_participants` is reached, campaign enters `PAYMENT_PENDING` and notifies invitees to check out via `/group-buy/participations/<id>/pay/`. Confirmed payments create standard Parent `Order` + Child `SellerOrder` + `OrderItem` (snapshotting `group_price`) and transition campaign to `SUCCESSFUL` once minimum paid count confirms.
+2. **Circular Commerce (`/circular/`)**:
+   - Admin authorizes an approved seller as a Refurbisher on `/dashboard/admin/sellers/` (**Authorize Refurbisher**).
+   - Customer submits a used device at `/circular/trade-in/submit/` to receive a deterministic valuation range.
+   - Authorized Refurbisher claims it under `/circular/seller/requests/`, submits inspection findings and a final offer, and once customer accepts, confirms physical handover to credit customer's immutable wallet (`/circular/wallet/`). Refurbisher can then list the acquired device as `Certified Refurbished` at `/circular/seller/refurbished/create/`, filterable under `?condition=REFURBISHED` on `/catalog/products/`.

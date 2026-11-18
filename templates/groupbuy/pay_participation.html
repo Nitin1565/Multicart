@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Group Deal Payment — {{ campaign.title }}{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Confirm &amp; Pay Group Deal</h1>
+        <p class="text-muted small mb-0">
+            Campaign <strong>{{ campaign.title }}</strong> &bull;
+            Payment Window Closes: <strong>{{ participation.payment_due_at|date:"M d, Y H:i" }}</strong>
+        </p>
+    </div>
+    <a href="{% url 'groupbuy:my_campaigns' %}" class="btn btn-outline-secondary btn-sm">&larr; My Group Deals</a>
+</div>
+
+<form method="post" novalidate data-prevent-double-submit>
+    {% csrf_token %}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="mc-card p-4 p-md-5 mb-4">
+                <h5 class="fw-bold mb-3">Shipping Destination</h5>
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.full_name.label }}</label>{{ form.full_name }}{% if form.full_name.errors %}<div class="text-danger small">{{ form.full_name.errors.0 }}</div>{% endif %}</div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.email.label }}</label>{{ form.email }}{% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}</div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.phone.label }}</label>{{ form.phone }}{% if form.phone.errors %}<div class="text-danger small">{{ form.phone.errors.0 }}</div>{% endif %}</div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">{{ form.country.label }}</label>{{ form.country }}</div>
+                    <div class="col-12"><label class="form-label small fw-semibold">{{ form.address_line1.label }}</label>{{ form.address_line1 }}{% if form.address_line1.errors %}<div class="text-danger small">{{ form.address_line1.errors.0 }}</div>{% endif %}</div>
+                    <div class="col-12"><label class="form-label small fw-semibold">{{ form.address_line2.label }}</label>{{ form.address_line2 }}</div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.city.label }}</label>{{ form.city }}{% if form.city.errors %}<div class="text-danger small">{{ form.city.errors.0 }}</div>{% endif %}</div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.state.label }}</label>{{ form.state }}{% if form.state.errors %}<div class="text-danger small">{{ form.state.errors.0 }}</div>{% endif %}</div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">{{ form.postal_code.label }}</label>{{ form.postal_code }}{% if form.postal_code.errors %}<div class="text-danger small">{{ form.postal_code.errors.0 }}</div>{% endif %}</div>
+                    <div class="col-12"><label class="form-label small fw-semibold">{{ form.order_notes.label }}</label>{{ form.order_notes }}</div>
+                </div>
+            </div>
+
+            <div class="mc-card p-4 p-md-5">
+                <h5 class="fw-bold mb-3">{{ form.payment_method.label }}</h5>
+                <div class="d-grid gap-3">
+                    {% for radio in form.payment_method %}
+                        <label class="mc-clay-inset p-3 d-flex align-items-center gap-3" style="cursor: pointer;">
+                            {{ radio.tag }}
+                            <span class="fw-semibold small text-dark">{{ radio.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="mc-card p-4 sticky-top" style="top: 7rem;">
+                <h5 class="fw-bold mb-3">Locked Group Deal Summary</h5>
+                <div class="mc-clay-inset p-3 mb-3 small">
+                    <div class="fw-bold text-dark">{{ campaign.product.name }}</div>
+                    <div class="text-muted">Seller: {{ campaign.seller.store_name }}</div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span>{{ participation.quantity }} &times; {{ currency_symbol }}{{ participation.committed_unit_price }}</span>
+                        <span class="fw-bold">{{ currency_symbol }}{{ participation.total_amount }}</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100" data-loading-text="Confirming Group Order...">
+                    <i class="bi bi-lock-fill me-2"></i>Pay &amp; Confirm Group Order
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

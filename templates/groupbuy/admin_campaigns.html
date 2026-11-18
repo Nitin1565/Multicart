@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Group Buying Monitor — MultiCart Admin{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/admin_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Group Buying Campaign Monitor</h1>
+                <p class="text-muted small mb-0">Monitor collective purchase thresholds, participant payments, and campaign cancellations.</p>
+            </div>
+            <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
+        </div>
+
+        <div class="mb-3 d-flex flex-wrap gap-2">
+            <a href="{% url 'groupbuy:admin_campaign_list' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+            {% for code, label in status_choices %}
+                <a href="?status={{ code }}" class="btn btn-sm {% if status_filter == code %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="mc-card p-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Campaign &amp; Seller</th>
+                            <th>Product &amp; Group Price</th>
+                            <th>Committed / Paid</th>
+                            <th>Status</th>
+                            <th class="text-end">Admin Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in campaigns %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ c.title }}</div>
+                                    <div class="small text-muted">{{ c.seller.store_name }}</div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ c.product.name }}</div>
+                                    <div class="fw-bold">{{ currency_symbol }}{{ c.group_price }} <span class="text-muted text-decoration-line-through">{{ currency_symbol }}{{ c.reference_price }}</span></div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ c.active_commitments_count }} / {{ c.min_participants }} committed (Max {{ c.max_participants }})</div>
+                                    <div class="text-success fw-semibold">{{ c.paid_participants_count }} paid order(s)</div>
+                                </td>
+                                <td><span class="badge badge-status-{{ c.status }}">{{ c.get_status_display }}</span></td>
+                                <td class="text-end">
+                                    {% if c.status not in 'SUCCESSFUL,FAILED,EXPIRED,CANCELLED' %}
+                                        <form action="{% url 'groupbuy:admin_campaign_cancel' c.id %}" method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="reason" value="Cancelled by administrator.">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel &amp; Refund</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="small text-muted">Closed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No group buying campaigns found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

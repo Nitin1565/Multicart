@@ -31,7 +31,12 @@
                 {{ product.name }}
             </a>
         </h6>
-        <div class="small text-muted mb-2">{{ product.category.name }}</div>
+        <div class="small text-muted mb-2">
+            {{ product.category.name }}
+            {% if product.condition != 'NEW' %}
+                <span class="badge bg-light text-primary border ms-1">{{ product.get_condition_display }}</span>
+            {% endif %}
+        </div>
         <p class="small text-secondary mb-3 flex-grow-1">{{ product.description|truncatewords:13 }}</p>
 
         <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-dark border-opacity-10 gap-2">

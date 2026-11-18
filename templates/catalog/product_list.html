@@ -54,6 +54,16 @@
                 </div>
 
                 <div class="mb-3">
+                    <label class="form-label small fw-semibold">Product Condition</label>
+                    <select name="condition" class="form-select form-select-sm">
+                        <option value="">All Conditions</option>
+                        {% for code, label in condition_choices %}
+                            <option value="{{ code }}" {% if condition_filter == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
                     <label class="form-label small fw-semibold">Minimum Customer Rating</label>
                     <select name="min_rating" class="form-select form-select-sm">
                         <option value="">Any Rating</option>
@@ -108,7 +118,7 @@
                 </h1>
                 <p class="text-muted small mb-0">Showing {{ page_obj.paginator.count }} verified marketplace listing(s)</p>
             </div>
-            {% if selected_category or selected_seller or query or in_stock_only or min_price or max_price or min_rating or sort_by != 'newest' %}
+            {% if selected_category or selected_seller or query or in_stock_only or min_price or max_price or min_rating or condition_filter or sort_by != 'newest' %}
                 <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-x-circle me-1"></i>Clear Filters
                 </a>

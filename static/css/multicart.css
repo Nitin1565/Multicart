@@ -602,7 +602,12 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .badge-status-SUCCESS,
 .badge-status-RESOLVED,
 .badge-status-REFUNDED,
-.badge-status-PROCESSED {
+.badge-status-PROCESSED,
+.badge-status-ACTIVE,
+.badge-status-SUCCESSFUL,
+.badge-status-PAID,
+.badge-status-AVAILABLE,
+.badge-status-HANDOVER_CONFIRMED {
     background-color: var(--mc-mint);
     color: #134E3A;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
@@ -616,7 +621,11 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .badge-status-REQUESTED,
 .badge-status-OPEN,
 .badge-status-WAITING_FOR_CUSTOMER,
-.badge-status-REFUND_PENDING {
+.badge-status-REFUND_PENDING,
+.badge-status-PAYMENT_PENDING,
+.badge-status-PAYMENT_INVITED,
+.badge-status-SCHEDULED,
+.badge-status-OFFER_MADE {
     background-color: var(--mc-peach);
     color: #6B2D16;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
@@ -631,13 +640,22 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .badge-status-IN_TRANSIT,
 .badge-status-RETURN_IN_TRANSIT,
 .badge-status-RECEIVED,
-.badge-status-IN_PROGRESS {
+.badge-status-IN_PROGRESS,
+.badge-status-TARGET_REACHED,
+.badge-status-COMMITTED,
+.badge-status-ASSIGNED,
+.badge-status-UNDER_INSPECTION,
+.badge-status-OFFER_ACCEPTED {
     background-color: var(--mc-pale-blue);
     color: #1C3D7A;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
 }
 
-.badge-status-CLOSED {
+.badge-status-CLOSED,
+.badge-status-DRAFT,
+.badge-status-LEFT,
+.badge-status-SUBMITTED,
+.badge-status-SPENT {
     background-color: var(--mc-lavender-soft);
     color: var(--mc-navy);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
@@ -647,7 +665,13 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .badge-status-SUSPENDED,
 .badge-status-CANCELLED,
 .badge-status-FAILED,
-.badge-status-LOST {
+.badge-status-LOST,
+.badge-status-EXPIRED,
+.badge-status-PAYMENT_EXPIRED,
+.badge-status-OFFER_REJECTED,
+.badge-status-OFFER_EXPIRED,
+.badge-status-DISPUTED,
+.badge-status-REVERSED {
     background-color: #F6D2D2;
     color: #7F1D1D;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);

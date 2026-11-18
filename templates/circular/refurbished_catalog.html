@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Certified Refurbished &amp; Pre-Owned Products — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Certified Refurbished &amp; Pre-Owned Catalog</h1>
+        <p class="text-muted small mb-0">Quality-inspected products from Admin-Authorized Refurbishers with clear grades and warranties.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'circular:trade_in_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-arrow-repeat me-1"></i>Trade In Your Device
+        </a>
+        <a href="{% url 'catalog:product_list' %}?condition=REFURBISHED" class="btn btn-outline-secondary btn-sm">Marketplace Search</a>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'circular:refurbished_catalog' %}" class="btn btn-sm {% if not grade %}btn-primary{% else %}btn-outline-secondary{% endif %}">All Grades</a>
+    {% for code, label in grade_choices %}
+        <a href="?grade={{ code }}" class="btn btn-sm {% if grade == code %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if products %}
+    <div class="row g-4">
+        {% for product in products %}
+            <div class="col-sm-6 col-lg-4">
+                {% include "includes/product_card.html" with product=product %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <span class="mc-icon-clay mc-icon-mint mb-3" style="width: 68px; height: 68px; font-size: 1.75rem;"><i class="bi bi-recycle"></i></span>
+        <h4 class="fw-bold">No Refurbished Listings Match This Filter</h4>
+        <p class="text-muted small mb-3">Try clearing the grade filter or explore brand-new marketplace listings.</p>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary btn-sm">Browse All Products</a>
+    </div>
+{% endif %}
+{% endblock %}

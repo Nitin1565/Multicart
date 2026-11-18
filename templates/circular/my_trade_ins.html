@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}My Trade-In Requests — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">My Trade-In Requests &amp; Valuations</h1>
+        <p class="text-muted small mb-0">
+            Available Credit: <strong>{{ currency_symbol }}{{ available_credit }}</strong> &bull;
+            Pending Handover Credit: <strong>{{ currency_symbol }}{{ pending_credit }}</strong>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'circular:credit_wallet' %}" class="btn btn-outline-secondary btn-sm">Credit Wallet</a>
+        <a href="{% url 'circular:trade_in_create' %}" class="btn btn-primary btn-sm">+ Submit New Device</a>
+    </div>
+</div>
+
+{% if trade_ins %}
+    <div class="mc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Request #</th>
+                        <th>Device &amp; Condition</th>
+                        <th>Estimated Range</th>
+                        <th>Final Seller Offer</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in trade_ins %}
+                        <tr>
+                            <td class="fw-bold">{{ t.request_number }}</td>
+                            <td class="small">
+                                <div class="fw-semibold">{{ t.brand }} {{ t.model_name }}</div>
+                                <div class="text-muted">{{ t.category.name }} &bull; {{ t.get_declared_condition_display }}</div>
+                            </td>
+                            <td class="small fw-semibold">{{ currency_symbol }}{{ t.estimated_min_value }} &ndash; {{ currency_symbol }}{{ t.estimated_max_value }}</td>
+                            <td class="small">
+                                {% if t.offer %}
+                                    <span class="fw-bold text-dark">{{ currency_symbol }}{{ t.offer.offer_amount }}</span>
+                                    <div class="text-muted">{{ t.offer.seller.store_name }}</div>
+                                {% else %}
+                                    <span class="text-muted">Awaiting Inspection</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge badge-status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'circular:trade_in_detail' t.request_number %}" class="btn btn-outline-primary btn-sm">Track &rarr;</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <h4 class="fw-bold">No Trade-In Requests Submitted</h4>
+        <p class="text-muted small mb-4">Submit a used device to receive an estimate and sell to certified marketplace refurbishers for credit.</p>
+        <a href="{% url 'circular:trade_in_create' %}" class="btn btn-primary px-4">Start Your First Trade-In</a>
+    </div>
+{% endif %}
+{% endblock %}

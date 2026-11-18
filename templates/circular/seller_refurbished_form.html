@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}List Certified Refurbished Product — {{ seller.store_name }}{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Publish Certified Refurbished / Used Product</h1>
+                <p class="text-muted small mb-0">
+                    {% if linked_trade_in %}
+                        Linked to acquired Trade-In <strong>{{ linked_trade_in.request_number }}</strong> ({{ linked_trade_in.brand }} {{ linked_trade_in.model_name }})
+                    {% else %}
+                        Create a quality-inspected listing with warranty and grade disclosures.
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'circular:seller_trade_in_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Back</a>
+        </div>
+
+        <div class="mc-card p-4 p-md-5">
+            <form method="post" enctype="multipart/form-data" novalidate data-prevent-double-submit>
+                {% csrf_token %}
+                {% if linked_trade_in %}
+                    <input type="hidden" name="trade_in_id" value="{{ linked_trade_in.id }}">
+                {% endif %}
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="{% if field.name in 'category,condition,refurbished_grade,warranty_months,price,stock,original_model' %}col-md-6{% else %}col-12{% endif %}">
+                            {% if field.name == 'is_return_eligible' %}
+                                <div class="mc-clay-inset p-3">
+                                    <div class="form-check mb-0">
+                                        {{ field }}
+                                        <label class="form-check-label small fw-semibold">{{ field.label }}</label>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <label class="form-label small fw-semibold">{{ field.label }}</label>
+                                {{ field }}
+                            {% endif %}
+                            {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check2-circle me-1"></i>Publish Refurbished Product
+                    </button>
+                    <a href="{% url 'circular:seller_trade_in_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

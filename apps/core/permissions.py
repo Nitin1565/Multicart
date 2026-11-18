@@ -78,6 +78,31 @@ def admin_required(view_func):
     return _wrapped_view
 
 
+def authorized_refurbisher_required(view_func):
+    """Allow only APPROVED sellers authorized by admin for Circular Commerce inspection & refurbishing."""
+
+    @wraps(view_func)
+    def _wrapped_view(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            messages.info(request, "Please sign in to your refurbisher seller account.")
+            return redirect(f"/accounts/login/?next={request.path}")
+        if not request.user.is_seller:
+            raise PermissionDenied("Only seller accounts can access circular commerce tools.")
+        if not request.user.is_approved_seller:
+            messages.warning(
+                request,
+                "Your seller store must be approved before accessing refurbisher tools.",
+            )
+            return redirect("accounts:seller_onboarding")
+        if not request.user.is_refurbisher:
+            raise PermissionDenied(
+                "Administrator authorization as a Certified Refurbisher is required."
+            )
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped_view
+
+
 class SellerRequiredMixin(AccessMixin):
     """CBV mixin requiring a seller account."""
 

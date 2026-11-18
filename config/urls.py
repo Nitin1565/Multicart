@@ -18,6 +18,8 @@ urlpatterns = [
     path("payments/", include("apps.payments.urls", namespace="payments")),
     path("shipping/", include("apps.shipping.urls", namespace="shipping")),
     path("dashboard/", include("apps.dashboard.urls", namespace="dashboard")),
+    path("group-buy/", include("apps.groupbuy.urls", namespace="groupbuy")),
+    path("circular/", include("apps.circular.urls", namespace="circular")),
 ]
 
 if settings.DEBUG:

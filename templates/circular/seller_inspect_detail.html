@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Inspect {{ trade_in.request_number }} — {{ seller.store_name }}{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Inspection Desk: {{ trade_in.request_number }}</h1>
+                <p class="text-muted small mb-0">{{ trade_in.brand }} {{ trade_in.model_name }} &bull; Submitted by {{ trade_in.customer.full_name }}</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="badge badge-status-{{ trade_in.status }} fs-6">{{ trade_in.get_status_display }}</span>
+                <a href="{% url 'circular:seller_trade_in_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Trade-In Pool</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-xl-6">
+                <div class="mc-card p-4 mb-4">
+                    <h5 class="h6 fw-bold text-uppercase text-muted mb-3">Customer Device Declaration</h5>
+                    <div class="small mb-2">
+                        Category: <strong>{{ trade_in.category.name }}</strong> &bull;
+                        Declared Grade: <strong>{{ trade_in.get_declared_condition_display }}</strong> &bull;
+                        Age: <strong>{{ trade_in.age_months }} months</strong>
+                    </div>
+                    <div class="mc-clay-inset p-3 mb-3 small">
+                        <div class="text-muted">Rule-Based Estimate Range</div>
+                        <div class="fs-5 fw-bold">{{ currency_symbol }}{{ trade_in.estimated_min_value }} &ndash; {{ currency_symbol }}{{ trade_in.estimated_max_value }}</div>
+                    </div>
+                    <p class="small text-secondary mb-2">{{ trade_in.condition_description }}</p>
+                    {% if trade_in.declared_defects %}
+                        <p class="small text-danger mb-2"><strong>Declared Defects:</strong> {{ trade_in.declared_defects }}</p>
+                    {% endif %}
+                    {% if trade_in.images.all %}
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            {% for img in trade_in.images.all %}
+                                <img src="{{ img.image.url }}" alt="Device photo" class="rounded-3 border" style="height: 82px; width: 82px; object-fit: cover;">
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if trade_in.offer %}
+                    <div class="mc-card mc-clay-pastel-blue p-4">
+                        <h5 class="h6 fw-bold mb-2">Submitted Offer Summary</h5>
+                        <div class="fs-4 fw-bold">{{ currency_symbol }}{{ trade_in.offer.offer_amount }}</div>
+                        <div class="small text-muted mb-2">Status: <span class="badge badge-status-{{ trade_in.offer.status }}">{{ trade_in.offer.get_status_display }}</span></div>
+                        <p class="small text-secondary mb-3">{{ trade_in.offer.adjustment_explanation }}</p>
+
+                        {% if trade_in.status == 'OFFER_ACCEPTED' %}
+                            <form action="{% url 'circular:seller_confirm_handover' trade_in.request_number %}" method="post">
+                                {% csrf_token %}
+                                <input type="text" name="handover_notes" class="form-control form-control-sm mb-2" placeholder="Physical pickup/handover confirmation note...">
+                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                    <i class="bi bi-check2-circle me-1"></i>Confirm Device Handover &amp; Release Credit
+                                </button>
+                            </form>
+                        {% elif trade_in.status == 'COMPLETED' and not trade_in.refurbished_product %}
+                            <a href="{% url 'circular:seller_create_refurbished' %}?trade_in={{ trade_in.id }}" class="btn btn-primary btn-sm w-100">
+                                <i class="bi bi-plus-circle me-1"></i>Publish as Certified Refurbished Product
+                            </a>
+                        {% elif trade_in.refurbished_product %}
+                            <a href="{% url 'catalog:product_detail' trade_in.refurbished_product.slug %}" class="btn btn-outline-primary btn-sm w-100">
+                                View Listed Refurbished Product &rarr;
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-xl-6">
+                <div class="mc-card p-4">
+                    <h5 class="h6 fw-bold mb-3">Record Inspection &amp; Final Credit Offer</h5>
+                    {% if trade_in.status == 'ASSIGNED' or trade_in.status == 'UNDER_INSPECTION' %}
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {% for field in form %}
+                                <div class="mb-3">
+                                    {% if field.name == 'functional_check_passed' %}
+                                        <div class="form-check">
+                                            {{ field }}
+                                            <label class="form-check-label small fw-semibold">{{ field.label }}</label>
+                                        </div>
+                                    {% else %}
+                                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                                        {{ field }}
+                                    {% endif %}
+                                    {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+                                </div>
+                            {% endfor %}
+                            <button type="submit" class="btn btn-primary w-100">Submit Inspection &amp; Final Offer</button>
+                        </form>
+                    {% else %}
+                        <div class="alert mc-alert alert-secondary small mb-0">
+                            Inspection and initial offer have already been submitted for this request.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

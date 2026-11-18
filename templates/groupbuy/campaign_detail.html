@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}{{ campaign.title }} — Community Group Deal | MultiCart{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'groupbuy:campaign_list' %}">Group Deals</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ campaign.title }}</li>
+    </ol>
+</nav>
+
+<div class="mc-card p-4 p-lg-5 mb-4">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="mc-clay-inset d-flex align-items-center justify-content-center p-3 mb-3" style="height: 340px;">
+                {% if campaign.product.image %}
+                    <img src="{{ campaign.product.image.url }}" alt="{{ campaign.product.name }}" class="w-100 h-100 rounded-3" style="object-fit: contain;">
+                {% else %}
+                    <span class="mc-icon-clay mc-icon-lavender" style="width: 72px; height: 72px; font-size: 2rem;"><i class="bi bi-people-fill"></i></span>
+                {% endif %}
+            </div>
+            <div class="mc-clay-inset p-3 small">
+                <div class="fw-bold mb-1"><i class="bi bi-share-fill text-primary me-1"></i>Invite Friends to Unlock This Deal</div>
+                <div class="input-group input-group-sm">
+                    <input type="text" class="form-control font-monospace" value="{{ share_url }}" readonly onclick="this.select();">
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge badge-status-{{ campaign.status }} fs-6">{{ campaign.get_status_display }}</span>
+                <a href="{% url 'catalog:seller_storefront' campaign.seller.slug %}" class="mc-seller-chip">
+                    <i class="bi bi-shop"></i>{{ campaign.seller.store_name }}
+                </a>
+                <a href="{% url 'catalog:product_detail' campaign.product.slug %}" class="badge bg-light text-secondary border text-decoration-none">
+                    Product: {{ campaign.product.name }}
+                </a>
+            </div>
+
+            <h1 class="h2 fw-bold mb-2">{{ campaign.title }}</h1>
+
+            <div class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+                <span class="display-6 fw-bold" style="color: var(--mc-navy);">{{ currency_symbol }}{{ campaign.group_price }}</span>
+                <span class="fs-5 text-muted text-decoration-line-through">{{ currency_symbol }}{{ campaign.reference_price }}</span>
+                {% if campaign.savings_amount > 0 %}
+                    <span class="badge" style="background: var(--mc-mint); color: #134E3A;">
+                        Save {{ currency_symbol }}{{ campaign.savings_amount }} ({{ campaign.savings_percent }}%)
+                    </span>
+                {% endif %}
+            </div>
+
+            <p class="text-secondary mb-4">{{ campaign.description|linebreaksbr }}</p>
+
+            <!-- Campaign Progress Box -->
+            <div class="mc-clay-inset p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                    <span><strong>{{ campaign.active_commitments_count }}</strong> committed of <strong>{{ campaign.min_participants }}</strong> needed</span>
+                    <span>Max Slots: <strong>{{ campaign.max_participants }}</strong> &bull; Paid Orders: <strong>{{ campaign.paid_participants_count }}</strong></span>
+                </div>
+                <div class="progress mb-3" style="height: 12px; border-radius: 999px;">
+                    <div class="progress-bar bg-primary" style="width: {{ campaign.progress_percent }}%;">{{ campaign.progress_percent }}%</div>
+                </div>
+                <div class="row g-2 small text-muted">
+                    <div class="col-sm-6">Campaign Window: {{ campaign.start_at|date:"M d, H:i" }} &ndash; {{ campaign.end_at|date:"M d, Y H:i" }}</div>
+                    <div class="col-sm-6 text-sm-end">Remaining Stock Allocation: <strong>{{ campaign.remaining_campaign_stock }}</strong> unit(s)</div>
+                </div>
+            </div>
+
+            <!-- Participant Actions -->
+            {% if user.is_authenticated %}
+                {% if participation %}
+                    <div class="mc-card p-3 mb-3" style="background: var(--mc-pale-blue-soft);">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="small fw-bold">Your Status: <span class="badge badge-status-{{ participation.status }}">{{ participation.get_status_display }}</span></div>
+                                <div class="small text-muted mt-1">Reserved: {{ participation.quantity }} unit(s) @ {{ currency_symbol }}{{ participation.committed_unit_price }}</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                {% if participation.status == 'PAYMENT_INVITED' %}
+                                    <a href="{% url 'groupbuy:pay_participation' participation.id %}" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-credit-card me-1"></i>Complete Payment Now
+                                    </a>
+                                {% elif participation.status == 'PAID' and participation.order %}
+                                    <a href="{% url 'orders:customer_order_detail' participation.order.order_number %}" class="btn btn-outline-primary btn-sm">
+                                        View Order {{ participation.order.order_number }}
+                                    </a>
+                                {% elif participation.status == 'COMMITTED' and campaign.status == 'ACTIVE' %}
+                                    <form action="{% url 'groupbuy:leave_campaign' campaign.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Leave Campaign</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if campaign.status == 'ACTIVE' and not participation or participation.status == 'LEFT' or participation.status == 'CANCELLED' %}
+                    {% if campaign.remaining_slots > 0 and campaign.remaining_campaign_stock > 0 %}
+                        <form action="{% url 'groupbuy:join_campaign' campaign.id %}" method="post" class="row g-2 align-items-end">
+                            {% csrf_token %}
+                            <div class="col-auto">
+                                <label class="form-label small fw-semibold mb-1">Qty</label>
+                                <input type="number" name="quantity" value="1" min="1" max="{{ campaign.remaining_campaign_stock }}" class="form-control text-center fw-bold" style="width: 86px;">
+                            </div>
+                            <div class="col flex-grow-1">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-people-fill me-2"></i>Join Collective Deal ({{ currency_symbol }}{{ campaign.group_price }}/unit)
+                                </button>
+                            </div>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            {% else %}
+                <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary btn-lg w-100">
+                    Sign In to Join This Group Deal
+                </a>
+            {% endif %}
+
+            {% if campaign.terms_and_conditions %}
+                <div class="mt-4 pt-3 border-top border-dark border-opacity-10 small text-muted">
+                    <strong>Campaign Rules &amp; Terms:</strong> {{ campaign.terms_and_conditions|linebreaksbr }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

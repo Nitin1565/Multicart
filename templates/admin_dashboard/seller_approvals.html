@@ -76,6 +76,12 @@
                                             </form>
                                         {% endif %}
                                         {% if seller.approval_status == 'APPROVED' %}
+                                            <form action="{% url 'circular:admin_toggle_refurbisher' seller.id %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm {% if seller.is_authorized_refurbisher %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                                                    {% if seller.is_authorized_refurbisher %}Refurbisher On{% else %}Authorize Refurbisher{% endif %}
+                                                </button>
+                                            </form>
                                             <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="action" value="suspend">

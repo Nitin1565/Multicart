@@ -31,6 +31,16 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link mc-nav-pill" href="{% url 'groupbuy:campaign_list' %}">
+                                <i class="bi bi-people-fill me-1"></i>Group Deals
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link mc-nav-pill" href="{% url 'circular:landing' %}">
+                                <i class="bi bi-recycle me-1"></i>Trade-In
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link mc-nav-pill d-inline-flex align-items-center gap-1" href="{% url 'catalog:compare' %}" title="Compare Products">
                                 <i class="bi bi-arrow-left-right"></i>
                                 <span class="d-lg-none d-xl-inline">Compare</span>
@@ -101,6 +111,9 @@
                                     </li>
                                     <li><a class="dropdown-item" href="{% url 'dashboard:customer_overview' %}"><i class="bi bi-speedometer2 me-2 text-primary"></i>My Dashboard</a></li>
                                     <li><a class="dropdown-item" href="/orders/my-orders/"><i class="bi bi-box-seam me-2 text-primary"></i>My Orders</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'groupbuy:my_campaigns' %}"><i class="bi bi-people me-2 text-primary"></i>My Group Deals</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'circular:my_trade_ins' %}"><i class="bi bi-arrow-repeat me-2 text-primary"></i>My Trade-Ins</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'circular:credit_wallet' %}"><i class="bi bi-wallet2 me-2 text-success"></i>Credit Wallet ({{ currency_symbol }}{{ customer_credit_balance }})</a></li>
                                     <li><a class="dropdown-item" href="{% url 'orders:customer_return_list' %}"><i class="bi bi-arrow-return-left me-2 text-primary"></i>My Returns</a></li>
                                     <li><a class="dropdown-item" href="{% url 'catalog:wishlist' %}"><i class="bi bi-heart me-2 text-primary"></i>Wishlist ({{ wishlist_count|default:0 }})</a></li>
                                     <li><a class="dropdown-item" href="{% url 'core:notifications' %}"><i class="bi bi-bell me-2 text-primary"></i>Notifications</a></li>

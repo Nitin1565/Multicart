@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Create Group Buying Campaign — {{ seller.store_name }}{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Create Group Buying Campaign</h1>
+                <p class="text-muted small mb-0">Group price must be below product reference price and stock limits cannot exceed available inventory.</p>
+            </div>
+            <a href="{% url 'groupbuy:seller_campaign_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Campaigns</a>
+        </div>
+
+        <div class="mc-card p-4 p-md-5">
+            <form method="post" novalidate data-prevent-double-submit>
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="{% if field.name in 'reference_price,group_price,min_participants,max_participants,campaign_stock_limit,payment_window_hours,start_at,end_at' %}col-md-6{% else %}col-12{% endif %}">
+                            <label class="form-label small fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mc-clay-inset p-3 mt-3">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" name="activate_now" value="1" id="activateNowCheck" checked>
+                        <label class="form-check-label small fw-semibold" for="activateNowCheck">
+                            Launch Campaign Immediately (SCHEDULED or ACTIVE based on start time)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4" data-loading-text="Creating campaign...">
+                        <i class="bi bi-check2-circle me-1"></i>Create Campaign
+                    </button>
+                    <a href="{% url 'groupbuy:seller_campaign_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

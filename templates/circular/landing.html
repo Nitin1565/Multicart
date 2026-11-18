@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Circular Commerce — Trade-In &amp; Refurbished Marketplace | MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card mc-clay-pastel-mint p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge mb-2" style="background: var(--mc-navy); color: #FFFFFF;">
+                <i class="bi bi-recycle me-1"></i>MultiCart Circular Commerce
+            </span>
+            <h1 class="display-6 fw-bold mb-2" style="color: var(--mc-navy);">Trade In Used Tech. Shop Certified Refurbished.</h1>
+            <p class="text-secondary mb-4">
+                Submit used electronics for an instant rule-based valuation estimate, receive transparent seller inspection and offers,
+                earn verified <strong>Marketplace Credit</strong> upon handover, or shop warranty-backed refurbished products.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'circular:trade_in_create' %}" class="btn btn-primary px-4">
+                    <i class="bi bi-arrow-repeat me-1"></i>Start a Trade-In
+                </a>
+                <a href="{% url 'circular:refurbished_catalog' %}" class="btn btn-outline-primary px-4">
+                    <i class="bi bi-patch-check me-1"></i>Browse Refurbished Catalog
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'circular:credit_wallet' %}" class="btn btn-outline-secondary px-3">
+                        <i class="bi bi-wallet2 me-1"></i>Credit Wallet ({{ currency_symbol }}{{ customer_credit_balance }})
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="mc-card p-4 bg-white">
+                <h6 class="fw-bold mb-3"><i class="bi bi-diagram-3 text-primary me-2"></i>How Trade-In Works</h6>
+                <ol class="small text-secondary ps-3 mb-0">
+                    <li class="mb-2">Submit device details, condition grade &amp; photos for a rule-based estimate range.</li>
+                    <li class="mb-2">An Admin-Authorized Refurbisher inspects your device and sends a final credit offer.</li>
+                    <li class="mb-2">Accept or decline transparently within the offer expiry window.</li>
+                    <li>Confirm physical handover to unlock spendable Marketplace Credit.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Certified Refurbished Highlights -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="h5 fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>Featured Certified Refurbished &amp; Pre-Owned Listings</h4>
+    <a href="{% url 'circular:refurbished_catalog' %}" class="small fw-bold text-decoration-none">View All Refurbished &rarr;</a>
+</div>
+
+{% if refurbished_products %}
+    <div class="row g-4">
+        {% for product in refurbished_products %}
+            <div class="col-sm-6 col-lg-4">
+                {% include "includes/product_card.html" with product=product %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="mc-card p-4 text-center text-muted small">
+        No certified refurbished products have been published yet. Authorized refurbishers can list inspected devices directly from their seller workspace.
+    </div>
+{% endif %}
+{% endblock %}

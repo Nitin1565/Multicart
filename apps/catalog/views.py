@@ -73,6 +73,7 @@ def product_list_view(request):
     max_price = request.GET.get("max_price", "").strip()
     min_rating = request.GET.get("min_rating", "").strip()
     in_stock_only = request.GET.get("in_stock") == "1"
+    condition_filter = request.GET.get("condition", "").upper().strip()
     sort_by = request.GET.get("sort", "newest").strip()
 
     selected_category = None
@@ -127,6 +128,9 @@ def product_list_view(request):
             Q(stock__gt=0) | Q(variants__is_active=True, variants__stock__gt=0)
         ).distinct()
 
+    if condition_filter in Product.Condition.values:
+        products_qs = products_qs.filter(condition=condition_filter)
+
     sort_map = {
         "newest": "-created_at",
         "price_asc": "price",
@@ -164,6 +168,8 @@ def product_list_view(request):
             "max_price": max_price,
             "min_rating": min_rating,
             "in_stock_only": in_stock_only,
+            "condition_filter": condition_filter,
+            "condition_choices": Product.Condition.choices,
             "sort_by": sort_by,
             "base_querystring": base_querystring,
         },

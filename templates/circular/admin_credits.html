@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Marketplace Credit Ledger — MultiCart Admin{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/admin_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Marketplace Credit Ledger Monitor</h1>
+                <p class="text-muted small mb-0">Read-only ledger of all trade-in credits earned, pending handover releases, order spends, and reversals.</p>
+            </div>
+            <a href="{% url 'circular:admin_trade_in_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Trade-In Monitor</a>
+        </div>
+
+        <div class="mc-card p-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Txn #</th>
+                            <th>Customer</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-end">Balance After</th>
+                            <th>Description</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                            <tr>
+                                <td class="small font-monospace fw-bold">{{ tx.transaction_number }}</td>
+                                <td class="small">{{ tx.customer.full_name }} (@{{ tx.customer.username }})</td>
+                                <td class="small">{{ tx.get_entry_type_display }}</td>
+                                <td><span class="badge badge-status-{{ tx.status }}">{{ tx.get_status_display }}</span></td>
+                                <td class="text-end fw-bold {% if tx.amount < 0 %}text-danger{% else %}text-success{% endif %}">{{ currency_symbol }}{{ tx.amount }}</td>
+                                <td class="text-end small fw-semibold">{{ currency_symbol }}{{ tx.balance_after }}</td>
+                                <td class="small text-secondary">{{ tx.description }}</td>
+                                <td class="small text-muted">{{ tx.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="8" class="text-center py-4 text-muted">No marketplace credit entries yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

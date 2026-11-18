@@ -109,6 +109,9 @@ class Notification(TimeStampedModel):
         LOW_STOCK = "LOW_STOCK", "Low Stock Alert"
         REVIEW = "REVIEW", "Product Review"
         SUPPORT = "SUPPORT", "Support Ticket"
+        GROUP_BUY = "GROUP_BUY", "Group Buying"
+        TRADE_IN = "TRADE_IN", "Trade-In & Circular Commerce"
+        CREDIT = "CREDIT", "Marketplace Credit"
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Trade-In Request — MultiCart Circular Commerce{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mc-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Submit a Device for Trade-In</h1>
+                    <p class="text-muted small mb-0">
+                        Our rule-based engine calculates a non-binding estimated credit range. Final offers require refurbisher inspection.
+                    </p>
+                </div>
+                <a href="{% url 'circular:my_trade_ins' %}" class="btn btn-outline-secondary btn-sm">My Trade-Ins</a>
+            </div>
+
+            <div class="alert mc-alert alert-info small mb-4">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                Initial estimates are calculated deterministically from category, age, condition grade, and declared defects. They are not guaranteed final offers.
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate data-prevent-double-submit>
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for field in form %}
+                        <div class="{% if field.name in 'category,brand,model_name,age_months,base_reference_value,declared_condition,photo_1,photo_2' %}col-md-6{% else %}col-12{% endif %}">
+                            <label class="form-label small fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4" data-loading-text="Calculating estimate...">
+                        <i class="bi bi-send me-1"></i>Submit Trade-In &amp; Get Estimate
+                    </button>
+                    <a href="{% url 'circular:landing' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

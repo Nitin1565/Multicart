@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Community Group Deals — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 p-md-5 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-lavender" style="width: 56px; height: 56px; font-size: 1.5rem;">
+            <i class="bi bi-people-fill"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">Community Group Buying Deals</h1>
+            <p class="text-muted small mb-0">
+                Team up with other shoppers to unlock collective wholesale pricing from approved MultiCart sellers.
+            </p>
+        </div>
+    </div>
+    {% if user.is_authenticated %}
+        <a href="{% url 'groupbuy:my_campaigns' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-bookmark-check me-1"></i>My Group Deals
+        </a>
+    {% endif %}
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'groupbuy:campaign_list' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">Live &amp; Open</a>
+    <a href="?status=ACTIVE" class="btn btn-sm {% if status_filter == 'ACTIVE' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Active Joining</a>
+    <a href="?status=PAYMENT_PENDING" class="btn btn-sm {% if status_filter == 'PAYMENT_PENDING' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Payment Window Open</a>
+    <a href="?status=SCHEDULED" class="btn btn-sm {% if status_filter == 'SCHEDULED' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Upcoming</a>
+    <a href="?status=SUCCESSFUL" class="btn btn-sm {% if status_filter == 'SUCCESSFUL' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Completed Deals</a>
+</div>
+
+{% if campaigns %}
+    <div class="row g-4">
+        {% for c in campaigns %}
+            <div class="col-md-6 col-lg-4">
+                <div class="mc-card mc-card-hover h-100 d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                        <span class="badge badge-status-{{ c.status }}">{{ c.get_status_display }}</span>
+                        {% if c.savings_percent > 0 %}
+                            <span class="badge" style="background: var(--mc-mint); color: #134E3A;">Save {{ c.savings_percent }}%</span>
+                        {% endif %}
+                    </div>
+
+                    {% if c.product.image %}
+                        <img src="{{ c.product.image.url }}" alt="{{ c.product.name }}" class="rounded-3 border mb-3" style="height: 170px; width: 100%; object-fit: cover;">
+                    {% endif %}
+
+                    <h5 class="fw-bold mb-1">
+                        <a href="{% url 'groupbuy:campaign_detail' c.slug %}" class="text-dark text-decoration-none">{{ c.title }}</a>
+                    </h5>
+                    <div class="small text-muted mb-2">
+                        <i class="bi bi-shop me-1"></i>{{ c.seller.store_name }} &bull; {{ c.product.name }}
+                    </div>
+
+                    <div class="d-flex align-items-baseline gap-2 mb-3">
+                        <span class="fs-4 fw-bold" style="color: var(--mc-navy);">{{ currency_symbol }}{{ c.group_price }}</span>
+                        <span class="small text-muted text-decoration-line-through">{{ currency_symbol }}{{ c.reference_price }}</span>
+                    </div>
+
+                    <div class="mc-clay-inset p-3 mb-3 small">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Participants: <strong>{{ c.active_commitments_count }} / {{ c.min_participants }}</strong> target</span>
+                            <span class="text-muted">Max {{ c.max_participants }}</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px; border-radius: 999px;">
+                            <div class="progress-bar bg-primary" style="width: {{ c.progress_percent }}%;"></div>
+                        </div>
+                        <div class="text-muted">
+                            {% if c.status == 'ACTIVE' %}
+                                Ends {{ c.end_at|naturaltime }}
+                            {% elif c.status == 'PAYMENT_PENDING' and c.payment_deadline_at %}
+                                Payment closes {{ c.payment_deadline_at|naturaltime }}
+                            {% elif c.status == 'SCHEDULED' %}
+                                Starts {{ c.start_at|naturaltime }}
+                            {% else %}
+                                Ended {{ c.end_at|date:"M d, Y" }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <a href="{% url 'groupbuy:campaign_detail' c.slug %}" class="btn btn-primary btn-sm mt-auto w-100">
+                        View Deal &amp; Progress &rarr;
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <span class="mc-icon-clay mc-icon-lavender mb-3" style="width: 68px; height: 68px; font-size: 1.75rem;">
+            <i class="bi bi-people"></i>
+        </span>
+        <h4 class="fw-bold">No Group Buying Campaigns Here Yet</h4>
+        <p class="text-muted small mb-3">Check back soon or browse active marketplace products while sellers launch collective deals.</p>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary btn-sm">Explore Marketplace</a>
+    </div>
+{% endif %}
+{% endblock %}

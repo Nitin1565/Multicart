@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Trade-In {{ trade_in.request_number }} — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'circular:my_trade_ins' %}">My Trade-Ins</a></li>
+                <li class="breadcrumb-item active">{{ trade_in.request_number }}</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-0">{{ trade_in.brand }} {{ trade_in.model_name }}</h1>
+    </div>
+    <span class="badge badge-status-{{ trade_in.status }} fs-6 px-3 py-2">{{ trade_in.get_status_display }}</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="mc-card p-4 mb-4">
+            <h5 class="h6 fw-bold text-uppercase text-muted mb-3">Submission &amp; Estimate Summary</h5>
+            <div class="row g-2 small mb-3">
+                <div class="col-sm-6">Category: <strong>{{ trade_in.category.name }}</strong></div>
+                <div class="col-sm-6">Age: <strong>{{ trade_in.age_months }} months</strong></div>
+                <div class="col-sm-6">Declared Grade: <strong>{{ trade_in.get_declared_condition_display }}</strong></div>
+                <div class="col-sm-6">Reference Retail Value: <strong>{{ currency_symbol }}{{ trade_in.base_reference_value }}</strong></div>
+            </div>
+            <div class="mc-clay-inset p-3 mb-3">
+                <div class="small text-muted">Non-Binding Estimated Credit Range</div>
+                <div class="fs-4 fw-bold" style="color: var(--mc-navy);">
+                    {{ currency_symbol }}{{ trade_in.estimated_min_value }} &ndash; {{ currency_symbol }}{{ trade_in.estimated_max_value }}
+                </div>
+            </div>
+            <p class="small text-secondary mb-2"><strong>Condition Description:</strong> {{ trade_in.condition_description }}</p>
+            {% if trade_in.declared_defects %}
+                <p class="small text-secondary mb-2"><strong>Declared Defects:</strong> {{ trade_in.declared_defects }}</p>
+            {% endif %}
+
+            {% if trade_in.images.all %}
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    {% for img in trade_in.images.all %}
+                        <img src="{{ img.image.url }}" alt="Submitted device" class="rounded-3 border" style="height: 88px; width: 88px; object-fit: cover;">
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if trade_in.inspection %}
+            <div class="mc-card p-4">
+                <h5 class="h6 fw-bold text-uppercase text-muted mb-3">Refurbisher Inspection Report</h5>
+                <div class="small mb-2">
+                    Inspector: <strong>{{ trade_in.inspection.inspector_seller.store_name }}</strong> &bull;
+                    Verified Grade: <strong>{{ trade_in.inspection.get_verified_condition_display }}</strong> &bull;
+                    Diagnostics: <strong>{% if trade_in.inspection.functional_check_passed %}Passed{% else %}Issues Found{% endif %}</strong>
+                </div>
+                <p class="small text-secondary mb-2">{{ trade_in.inspection.findings }}</p>
+                {% if trade_in.inspection.evidence_image %}
+                    <img src="{{ trade_in.inspection.evidence_image.url }}" alt="Inspection evidence" class="rounded-3 border mt-2" style="max-height: 150px;">
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+        {% if trade_in.offer %}
+            <div class="mc-card mc-clay-pastel-blue p-4 mb-4">
+                <h5 class="fw-bold mb-2">Final Refurbisher Credit Offer</h5>
+                <div class="display-6 fw-bold mb-2" style="color: var(--mc-navy);">{{ currency_symbol }}{{ trade_in.offer.offer_amount }}</div>
+                <div class="small text-secondary mb-2">From: <strong>{{ trade_in.offer.seller.store_name }}</strong></div>
+                <div class="small text-secondary mb-3">{{ trade_in.offer.adjustment_explanation }}</div>
+                <div class="small text-muted mb-3">
+                    Status: <span class="badge badge-status-{{ trade_in.offer.status }}">{{ trade_in.offer.get_status_display }}</span> &bull;
+                    Expires: {{ trade_in.offer.expires_at|date:"M d, Y H:i" }}
+                </div>
+
+                {% if trade_in.offer.status == 'PENDING' and trade_in.status == 'OFFER_MADE' %}
+                    <div class="d-flex gap-2">
+                        <form action="{% url 'circular:respond_offer' trade_in.request_number %}" method="post" class="flex-grow-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="decision" value="accept">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">Accept Offer</button>
+                        </form>
+                        <form action="{% url 'circular:respond_offer' trade_in.request_number %}" method="post" class="flex-grow-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="decision" value="reject">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Decline</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if trade_in.status == 'COMPLETED' %}
+            <div class="mc-card mc-clay-pastel-mint p-4 mb-4">
+                <h6 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Device Acquired &amp; Credit Released</h6>
+                <p class="small text-secondary mb-2">{{ trade_in.handover_notes }}</p>
+                <a href="{% url 'circular:credit_wallet' %}" class="btn btn-success btn-sm">View Credit Wallet &rarr;</a>
+            </div>
+        {% endif %}
+
+        {% if trade_in.status not in 'COMPLETED,CANCELLED,DISPUTED' %}
+            <div class="mc-card p-4">
+                <h6 class="fw-bold mb-2">Escalate Valuation / Inspection Dispute</h6>
+                <form action="{% url 'circular:raise_dispute' trade_in.request_number %}" method="post">
+                    {% csrf_token %}
+                    <textarea name="dispute_reason" rows="2" class="form-control form-control-sm mb-2" placeholder="Explain valuation concern for administrator review..." required></textarea>
+                    <button type="submit" class="btn btn-outline-warning btn-sm w-100">Raise Dispute with Admin</button>
+                </form>
+            </div>
+        {% endif %}
+        {% if trade_in.admin_resolution_note %}
+            <div class="mc-card p-4 mt-3">
+                <h6 class="fw-bold small text-uppercase text-muted">Administrator Resolution Note</h6>
+                <p class="small mb-0">{{ trade_in.admin_resolution_note }}</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

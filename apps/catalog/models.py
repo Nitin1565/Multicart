@@ -54,9 +54,20 @@ class Category(TimeStampedModel):
 
 class Product(TimeStampedModel):
     """
-    Seller-owned marketplace product.
+    Seller-owned marketplace product supporting New, Used, and Refurbished listings.
     Uses models.PROTECT on seller and category to preserve historical order integrity.
     """
+
+    class Condition(models.TextChoices):
+        NEW = "NEW", "Brand New"
+        USED = "USED", "Pre-Owned / Used"
+        REFURBISHED = "REFURBISHED", "Certified Refurbished"
+
+    class RefurbishedGrade(models.TextChoices):
+        LIKE_NEW = "LIKE_NEW", "Like New"
+        EXCELLENT = "EXCELLENT", "Excellent"
+        GOOD = "GOOD", "Good"
+        FAIR = "FAIR", "Fair"
 
     seller = models.ForeignKey(
         SellerProfile,
@@ -99,6 +110,21 @@ class Product(TimeStampedModel):
         db_index=True,
         help_text="Admin moderation state; if False, product is hidden from marketplace.",
     )
+    condition = models.CharField(
+        max_length=20,
+        choices=Condition.choices,
+        default=Condition.NEW,
+        db_index=True,
+    )
+    refurbished_grade = models.CharField(
+        max_length=20,
+        choices=RefurbishedGrade.choices,
+        blank=True,
+    )
+    original_model = models.CharField(max_length=150, blank=True)
+    inspection_summary = models.TextField(blank=True)
+    warranty_months = models.PositiveIntegerField(default=0)
+    is_return_eligible = models.BooleanField(default=True)
 
     class Meta:
         verbose_name = "Product"

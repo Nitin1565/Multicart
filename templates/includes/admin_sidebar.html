@@ -34,6 +34,15 @@
             <a href="{% url 'dashboard:admin_returns' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_returns' %}">
                 <i class="bi bi-arrow-return-left"></i><span>Returns &amp; Refunds</span>
             </a>
+            <a href="{% url 'groupbuy:admin_campaign_list' %}" class="mc-sidebar-link" data-match-path="{% url 'groupbuy:admin_campaign_list' %}">
+                <i class="bi bi-people-fill"></i><span>Group Buy Monitor</span>
+            </a>
+            <a href="{% url 'circular:admin_trade_in_list' %}" class="mc-sidebar-link" data-match-path="{% url 'circular:admin_trade_in_list' %}">
+                <i class="bi bi-recycle"></i><span>Trade-In &amp; Circular</span>
+            </a>
+            <a href="{% url 'circular:admin_credit_ledger' %}" class="mc-sidebar-link" data-match-path="{% url 'circular:admin_credit_ledger' %}">
+                <i class="bi bi-wallet2"></i><span>Credit Ledger</span>
+            </a>
             <a href="{% url 'dashboard:admin_coupons' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_coupons' %}">
                 <i class="bi bi-ticket-perforated"></i><span>Coupons &amp; Promos</span>
             </a>

@@ -81,3 +81,13 @@
 - **Claymorphism Templates & QA**:
   - Updated navigation, product cards, catalog search/detail, cart/checkout, order details, seller workspace (`inventory_ledger.html`, `return_list.html`, `finances.html`), and admin governance console (`coupons.html`, `reviews.html`, `returns.html`, `tickets.html`, `ticket_detail.html`, `audit_logs.html`).
   - Added end-to-end automated integration tests in `tests/test_professional_upgrade.py`.
+
+## Phase 9 — Signature Modules: Community Group Buying & Circular Commerce (Completed)
+- **Phase A (`apps.groupbuy`)**:
+  - Created `GroupBuyingCampaign` and `GroupBuyingParticipation` models (`groupbuy.0001_initial`), `GroupBuyService` with SQLite-safe conditional atomic updates, explicit 9-state lifecycle separating commitments from paid orders, order splitting integration (`Order` / `SellerOrder` / `OrderItem` snapshotting `group_price`), `RefundRecord` / `SellerLedgerEntry` cancellation handling, and `Notification.Category.GROUP_BUY` (`core.0003_*`).
+  - Added 8 Claymorphism templates covering public Group Deals marketplace, shareable detail progress view, customer participation/checkout, seller campaign console, and admin campaign monitor.
+  - Verified with `tests/test_signature_group_buying.py`.
+- **Phase B & C (`apps.circular`, `accounts`, `catalog`, `core`)**:
+  - Extended `SellerProfile.is_authorized_refurbisher` (`accounts.0003_*`), `@authorized_refurbisher_required`, and `Product` circular fields (`condition`, `refurbished_grade`, `original_model`, `inspection_summary`, `warranty_months`, `is_return_eligible` via `catalog.0003_*`).
+  - Created `ValuationRule`, `TradeInRequest`, `TradeInImage`, `TradeInInspection`, `TradeInOffer`, and append-only `MarketplaceCreditTransaction` (`circular.0001_initial`), deterministic `ValuationEngine`, `TradeInService`, `CreditService`, and 9 Claymorphism templates.
+  - Integrated condition filters (`NEW`, `USED`, `REFURBISHED`), `customer_credit_balance` context, and navbar/sidebar/admin governance controls, and verified via `tests/test_signature_circular_commerce.py`.

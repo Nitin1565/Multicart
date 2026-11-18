@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Marketplace Credit Wallet — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-mint">
+            <i class="bi bi-wallet2"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">Marketplace Credit Wallet</h1>
+            <p class="text-muted small mb-0">Immutable credit ledger tracking trade-in credits earned, spent, and reversed.</p>
+        </div>
+    </div>
+    <a href="{% url 'circular:my_trade_ins' %}" class="btn btn-outline-primary btn-sm">My Trade-Ins</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="mc-card mc-clay-pastel-mint p-4">
+            <div class="small fw-bold text-muted text-uppercase">Available Spendable Credit</div>
+            <div class="display-6 fw-bold mt-1" style="color: #134E3A;">{{ currency_symbol }}{{ available_credit }}</div>
+            <div class="small text-secondary mt-1">Released from verified handovers and credit reversals.</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mc-card mc-clay-pastel-peach p-4">
+            <div class="small fw-bold text-muted text-uppercase">Pending Handover Credit</div>
+            <div class="display-6 fw-bold mt-1" style="color: #6B2D16;">{{ currency_symbol }}{{ pending_credit }}</div>
+            <div class="small text-secondary mt-1">Locked until the refurbisher confirms device collection/handover.</div>
+        </div>
+    </div>
+</div>
+
+<div class="mc-card p-4">
+    <h5 class="h6 fw-bold mb-3">Immutable Marketplace Credit Ledger</h5>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Txn #</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th class="text-end">Amount</th>
+                    <th class="text-end">Balance After</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                    <tr>
+                        <td class="small font-monospace fw-semibold">{{ tx.transaction_number }}</td>
+                        <td class="small">{{ tx.get_entry_type_display }}</td>
+                        <td class="small text-secondary">{{ tx.description }}</td>
+                        <td><span class="badge badge-status-{{ tx.status }}">{{ tx.get_status_display }}</span></td>
+                        <td class="text-end fw-bold {% if tx.amount < 0 %}text-danger{% else %}text-success{% endif %}">
+                            {% if tx.amount > 0 %}+{% endif %}{{ currency_symbol }}{{ tx.amount }}
+                        </td>
+                        <td class="text-end small fw-semibold">{{ currency_symbol }}{{ tx.balance_after }}</td>
+                        <td class="small text-muted">{{ tx.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted small">No marketplace credit transactions yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

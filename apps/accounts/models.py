@@ -73,6 +73,12 @@ class User(AbstractUser):
         except SellerProfile.DoesNotExist:
             return False
 
+    @property
+    def is_refurbisher(self) -> bool:
+        if not self.is_approved_seller:
+            return False
+        return self.seller_profile.is_authorized_refurbisher
+
     def save(self, *args, **kwargs):
         if self.is_superuser and self.role == self.Role.CUSTOMER:
             self.role = self.Role.ADMIN
@@ -129,6 +135,11 @@ class SellerProfile(TimeStampedModel):
     low_stock_threshold = models.PositiveIntegerField(
         default=5,
         help_text="Default low-stock threshold for seller dashboard alerts.",
+    )
+    is_authorized_refurbisher = models.BooleanField(
+        default=False,
+        db_index=True,
+        help_text="Admin authorization allowing this seller to inspect trade-ins and list refurbished products.",
     )
 
     class Meta:

@@ -17,6 +17,7 @@ def marketplace_context(request):
         "wishlist_count": 0,
         "compare_count": 0,
         "unread_notification_count": 0,
+        "customer_credit_balance": "0.00",
     }
 
     try:
@@ -69,6 +70,14 @@ def marketplace_context(request):
             context["unread_notification_count"] = Notification.objects.filter(
                 recipient=request.user, is_read=False
             ).count()
+        except (OperationalError, ProgrammingError, ImportError, Exception):
+            pass
+
+        try:
+            from apps.circular.services import CreditService
+
+            bal = CreditService.get_available_balance(request.user)
+            context["customer_credit_balance"] = f"{bal:.2f}"
         except (OperationalError, ProgrammingError, ImportError, Exception):
             pass
 

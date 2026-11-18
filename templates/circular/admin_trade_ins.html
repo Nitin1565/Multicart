@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Circular Commerce Governance — MultiCart Admin{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/admin_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Admin Trade-In &amp; Refurbisher Governance</h1>
+                <p class="text-muted small mb-0">Authorize sellers as refurbishers, monitor device acquisition lifecycles, and resolve valuation disputes.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'circular:admin_credit_ledger' %}" class="btn btn-outline-primary btn-sm">Credit Ledger</a>
+                <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Overview</a>
+            </div>
+        </div>
+
+        <!-- Authorized Refurbisher Approvals -->
+        <div class="mc-card p-4 mb-4">
+            <h5 class="h6 fw-bold mb-3">Authorized Refurbisher Permissions (Approved Sellers)</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Seller Store</th>
+                            <th>Refurbisher Status</th>
+                            <th class="text-end">Authorization</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in sellers %}
+                            <tr>
+                                <td class="fw-semibold">{{ s.store_name }} <span class="small text-muted">(@{{ s.user.username }})</span></td>
+                                <td>
+                                    <span class="badge {% if s.is_authorized_refurbisher %}badge-status-APPROVED{% else %}badge-status-DRAFT{% endif %}">
+                                        {% if s.is_authorized_refurbisher %}Authorized Refurbisher{% else %}Standard Seller{% endif %}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <form action="{% url 'circular:admin_toggle_refurbisher' s.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{% url 'circular:admin_trade_in_list' %}">
+                                        <button type="submit" class="btn btn-sm {% if s.is_authorized_refurbisher %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                            {% if s.is_authorized_refurbisher %}Revoke Refurbisher{% else %}Authorize Refurbisher{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Filter & Trade-In Lifecycle Table -->
+        <div class="mb-3 d-flex flex-wrap gap-2">
+            <a href="{% url 'circular:admin_trade_in_list' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All Requests</a>
+            {% for code, label in status_choices %}
+                <a href="?status={{ code }}" class="btn btn-sm {% if status_filter == code %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="mc-card p-4">
+            <h5 class="h6 fw-bold mb-3">Trade-In Lifecycle &amp; Dispute Queue</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Request #</th>
+                            <th>Customer &amp; Device</th>
+                            <th>Assigned Refurbisher / Offer</th>
+                            <th>Status &amp; Dispute</th>
+                            <th class="text-end">Admin Resolution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in trade_ins %}
+                            <tr>
+                                <td class="fw-bold">{{ t.request_number }}</td>
+                                <td class="small">
+                                    <div class="fw-semibold">{{ t.brand }} {{ t.model_name }}</div>
+                                    <div class="text-muted">{{ t.customer.full_name }}</div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ t.assigned_seller.store_name|default:"Unassigned" }}</div>
+                                    {% if t.offer %}<div class="fw-bold">{{ currency_symbol }}{{ t.offer.offer_amount }}</div>{% endif %}
+                                </td>
+                                <td class="small">
+                                    <span class="badge badge-status-{{ t.status }}">{{ t.get_status_display }}</span>
+                                    {% if t.dispute_reason %}<div class="text-danger mt-1">Dispute: {{ t.dispute_reason }}</div>{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if t.status == 'DISPUTED' %}
+                                        <form action="{% url 'circular:admin_resolve_dispute' t.id %}" method="post" class="d-flex flex-column gap-1 align-items-end">
+                                            {% csrf_token %}
+                                            <select name="status" class="form-select form-select-sm" style="max-width: 170px;">
+                                                <option value="OFFER_MADE">Re-open Offer</option>
+                                                <option value="CANCELLED">Cancel Request</option>
+                                            </select>
+                                            <input type="text" name="admin_resolution_note" class="form-control form-control-sm" placeholder="Resolution note..." style="max-width: 170px;">
+                                            <button type="submit" class="btn btn-primary btn-sm">Resolve</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="small text-muted">{{ t.updated_at|date:"M d, Y" }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No trade-in requests recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
