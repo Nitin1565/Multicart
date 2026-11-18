@@ -4,18 +4,23 @@
 
 {% block content %}
 <div class="row justify-content-center py-3">
-    <div class="col-lg-8">
+    <div class="col-lg-9">
         <div class="mc-card p-4 p-md-5">
-            <div class="mb-4">
-                <span class="badge bg-info text-dark mb-2"><i class="bi bi-shop me-1"></i>Merchant Onboarding</span>
-                <h2 class="h4 fw-bold mb-1">Register Your Independent Seller Storefront</h2>
-                <p class="text-muted small mb-0">
-                    Submit your store details for administrator verification. Once approved, you can list products and fulfill seller-specific orders.
-                </p>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="mc-icon-clay mc-icon-mint" style="width: 58px; height: 58px;">
+                    <i class="bi bi-shop"></i>
+                </span>
+                <div>
+                    <span class="badge badge-status-APPROVED mb-1">Merchant Onboarding</span>
+                    <h1 class="h4 fw-bold mb-0">Register Your Independent Seller Storefront</h1>
+                    <p class="text-muted small mb-0">
+                        Submit your store details for administrator verification. Once approved, you can list products and fulfill seller-specific orders.
+                    </p>
+                </div>
             </div>
 
             {% if form.non_field_errors %}
-                <div class="alert alert-danger small">
+                <div class="alert mc-alert alert-danger small">
                     {% for error in form.non_field_errors %}{{ error }}{% endfor %}
                 </div>
             {% endif %}
@@ -37,14 +42,14 @@
                     {% endfor %}
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-4" data-loading-text="Submitting store application...">
-                    <i class="bi bi-send-check me-1"></i>Submit Seller Application
+                <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" data-loading-text="Submitting store application...">
+                    <i class="bi bi-send-check me-2"></i>Submit Seller Application
                 </button>
             </form>
 
-            <hr class="my-4">
+            <hr class="my-4 opacity-10">
             <div class="text-center small">
-                Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign In to Seller Hub</a>
+                Already registered? <a href="{% url 'accounts:login' %}" class="fw-bold text-decoration-none">Sign In to Seller Hub</a>
             </div>
         </div>
     </div>

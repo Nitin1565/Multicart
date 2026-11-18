@@ -1,7 +1,7 @@
 {% if messages %}
-<div class="mb-4">
+<div class="mb-4 d-grid gap-2">
     {% for message in messages %}
-        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show shadow-sm border-0" role="alert">
+        <div class="alert mc-alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show mb-0" role="alert">
             <div class="d-flex align-items-center">
                 {% if message.tags == 'success' %}
                     <i class="bi bi-check-circle-fill me-2 fs-5"></i>
@@ -12,7 +12,7 @@
                 {% else %}
                     <i class="bi bi-info-circle-fill me-2 fs-5"></i>
                 {% endif %}
-                <div>{{ message }}</div>
+                <div class="fw-medium">{{ message }}</div>
             </div>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>

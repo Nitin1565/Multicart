@@ -4,16 +4,21 @@
 
 {% block content %}
 <div class="row justify-content-center py-3">
-    <div class="col-md-8 col-lg-6">
+    <div class="col-md-9 col-lg-7">
         <div class="mc-card p-4 p-md-5">
-            <div class="mb-4">
-                <span class="badge bg-primary bg-opacity-10 text-primary mb-2">Customer Registration</span>
-                <h2 class="h4 fw-bold mb-1">Create Your Customer Account</h2>
-                <p class="text-muted small mb-0">Shop across all verified sellers in a single cart and checkout.</p>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="mc-icon-clay mc-icon-blue" style="width: 56px; height: 56px;">
+                    <i class="bi bi-person-plus-fill"></i>
+                </span>
+                <div>
+                    <span class="badge mb-1" style="background: var(--mc-pale-blue); color: var(--mc-navy);">Customer Registration</span>
+                    <h1 class="h4 fw-bold mb-0">Create Your Customer Account</h1>
+                    <p class="text-muted small mb-0">Shop across all verified sellers in a single cart and unified checkout.</p>
+                </div>
             </div>
 
             {% if form.non_field_errors %}
-                <div class="alert alert-danger small">
+                <div class="alert mc-alert alert-danger small">
                     {% for error in form.non_field_errors %}{{ error }}{% endfor %}
                 </div>
             {% endif %}
@@ -35,15 +40,15 @@
                     {% endfor %}
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-4" data-loading-text="Creating account...">
-                    <i class="bi bi-person-plus me-1"></i>Create Customer Account
+                <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" data-loading-text="Creating account...">
+                    <i class="bi bi-person-check me-2"></i>Create Customer Account
                 </button>
             </form>
 
-            <hr class="my-4">
-            <div class="d-flex justify-content-between small">
-                <span>Already have an account? <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign In</a></span>
-                <span>Are you a merchant? <a href="{% url 'accounts:register_seller' %}" class="fw-semibold text-decoration-none">Seller Onboarding</a></span>
+            <hr class="my-4 opacity-10">
+            <div class="d-flex flex-wrap justify-content-between gap-2 small">
+                <span>Already have an account? <a href="{% url 'accounts:login' %}" class="fw-bold text-decoration-none">Sign In</a></span>
+                <span>Are you a merchant? <a href="{% url 'accounts:register_seller' %}" class="fw-bold text-decoration-none">Seller Onboarding</a></span>
             </div>
         </div>
     </div>

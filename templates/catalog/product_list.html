@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="row g-4">
-    <!-- Filter Sidebar -->
+    <!-- Claymorphic Filter Sidebar -->
     <div class="col-lg-3">
-        <div class="mc-card p-4 sticky-top" style="top: 1.5rem; z-index: 10;">
+        <div class="mc-card p-4 sticky-top" style="top: 7rem; z-index: 10;">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="h6 fw-bold mb-0"><i class="bi bi-funnel me-1"></i>Filter Marketplace</h5>
-                <a href="{% url 'catalog:product_list' %}" class="small text-decoration-none">Reset</a>
+                <h5 class="h6 fw-bold mb-0"><i class="bi bi-sliders2 me-2 text-primary"></i>Filter Marketplace</h5>
+                <a href="{% url 'catalog:product_list' %}" class="small fw-semibold text-decoration-none">Reset</a>
             </div>
 
             <form method="get" action="{% url 'catalog:product_list' %}">
@@ -63,14 +63,16 @@
                     </select>
                 </div>
 
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="inStockCheck" {% if in_stock_only %}checked{% endif %}>
-                    <label class="form-check-label small" for="inStockCheck">
-                        In-stock items only
-                    </label>
+                <div class="mc-clay-inset px-3 py-2 mb-3">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="inStockCheck" {% if in_stock_only %}checked{% endif %}>
+                        <label class="form-check-label small fw-medium" for="inStockCheck">
+                            In-stock items only
+                        </label>
+                    </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                <button type="submit" class="btn btn-primary btn-sm w-100">
                     <i class="bi bi-check2-circle me-1"></i>Apply Filters
                 </button>
             </form>
@@ -79,9 +81,9 @@
 
     <!-- Product Grid -->
     <div class="col-lg-9">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <h2 class="h4 fw-bold mb-0">
+                <h1 class="h4 fw-bold mb-1">
                     {% if selected_category %}
                         {{ selected_category.name }}
                     {% elif selected_seller %}
@@ -91,9 +93,14 @@
                     {% else %}
                         All Marketplace Products
                     {% endif %}
-                </h2>
+                </h1>
                 <p class="text-muted small mb-0">Showing {{ page_obj.paginator.count }} verified marketplace listing(s)</p>
             </div>
+            {% if selected_category or selected_seller or query or in_stock_only or min_price or max_price %}
+                <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-x-circle me-1"></i>Clear Filters
+                </a>
+            {% endif %}
         </div>
 
         {% if page_obj.object_list %}
@@ -107,18 +114,18 @@
 
             {% if page_obj.has_other_pages %}
                 <nav class="mt-4" aria-label="Product pagination">
-                    <ul class="pagination justify-content-center">
+                    <ul class="pagination justify-content-center gap-2">
                         {% if page_obj.has_previous %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ selected_category.slug|default:'' }}&seller={{ selected_seller.slug|default:'' }}&sort={{ sort_by }}">Previous</a>
+                                <a class="page-link rounded-pill px-3" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ selected_category.slug|default:'' }}&seller={{ selected_seller.slug|default:'' }}&sort={{ sort_by }}">&larr; Previous</a>
                             </li>
                         {% endif %}
                         <li class="page-item active">
-                            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                            <span class="page-link rounded-pill px-4" style="background: var(--mc-navy); border-color: var(--mc-navy);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
                         </li>
                         {% if page_obj.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ selected_category.slug|default:'' }}&seller={{ selected_seller.slug|default:'' }}&sort={{ sort_by }}">Next</a>
+                                <a class="page-link rounded-pill px-3" href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ selected_category.slug|default:'' }}&seller={{ selected_seller.slug|default:'' }}&sort={{ sort_by }}">Next &rarr;</a>
                             </li>
                         {% endif %}
                     </ul>
@@ -126,7 +133,9 @@
             {% endif %}
         {% else %}
             <div class="mc-card p-5 text-center">
-                <i class="bi bi-search display-5 text-muted mb-3 d-block"></i>
+                <span class="mc-icon-clay mc-icon-peach mb-3" style="width: 64px; height: 64px; font-size: 1.6rem;">
+                    <i class="bi bi-search"></i>
+                </span>
                 <h5 class="fw-bold">No Matching Products Found</h5>
                 <p class="text-muted small mb-3">Try clearing your search filters or exploring all categories.</p>
                 <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary btn-sm">Clear All Filters</a>

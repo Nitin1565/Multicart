@@ -3,69 +3,75 @@
 {% block title %}Seller Orders Queue — {{ seller.store_name }} | MultiCart{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
     <div>
-        <h1 class="h3 fw-bold mb-1">Incoming Seller Orders — {{ seller.store_name }}</h1>
-        <p class="text-muted small mb-0">
-            You view and manage <strong>only your own store's child orders</strong>. Other sellers' items in the same parent purchase remain private.
-        </p>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Incoming Seller Orders — {{ seller.store_name }}</h1>
+                <p class="text-muted small mb-0">
+                    You view and manage <strong>only your own store's child orders</strong>. Other sellers' items in the same parent purchase remain private.
+                </p>
+            </div>
+            <a href="{% url 'dashboard:seller_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Overview</a>
+        </div>
+
+        <div class="mb-3 d-flex flex-wrap gap-2">
+            <a href="{% url 'orders:seller_order_list' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All Orders</a>
+            {% for code, label in status_choices %}
+                <a href="?status={{ code }}" class="btn btn-sm {% if status_filter == code %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="mc-card p-4">
+            {% if seller_orders %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Seller Order #</th>
+                                <th>Parent Ref</th>
+                                <th>Customer / City</th>
+                                <th>Items</th>
+                                <th>Subtotal</th>
+                                <th>Commission</th>
+                                <th>Net Payout</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for so in seller_orders %}
+                                <tr>
+                                    <td class="fw-bold">{{ so.seller_order_number }}</td>
+                                    <td class="small text-muted">{{ so.order.order_number }}</td>
+                                    <td class="small">
+                                        <div class="fw-semibold">{{ so.order.shipping_full_name }}</div>
+                                        <div class="text-muted">{{ so.order.shipping_city }}</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">{{ so.items.count }} line(s)</span></td>
+                                    <td class="fw-semibold">{{ currency_symbol }}{{ so.subtotal }}</td>
+                                    <td class="small text-danger">-{{ currency_symbol }}{{ so.commission_amount }} ({{ so.commission_rate }}%)</td>
+                                    <td class="fw-bold" style="color: #156245;">{{ currency_symbol }}{{ so.seller_net_amount }}</td>
+                                    <td><span class="badge badge-status-{{ so.status }}">{{ so.get_status_display }}</span></td>
+                                    <td class="text-end">
+                                        <a href="{% url 'orders:seller_order_detail' so.seller_order_number %}" class="btn btn-sm btn-primary">
+                                            Manage
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-muted">
+                    <span class="mc-icon-clay mc-icon-lavender mb-3" style="width: 64px; height: 64px;"><i class="bi bi-inbox"></i></span>
+                    <p class="mb-0">No seller orders match the selected filter.</p>
+                </div>
+            {% endif %}
+        </div>
     </div>
-    <a href="{% url 'dashboard:seller_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Seller Hub</a>
-</div>
-
-<div class="mb-3 d-flex flex-wrap gap-2">
-    <a href="{% url 'orders:seller_order_list' %}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-dark{% endif %}">All Orders</a>
-    {% for code, label in status_choices %}
-        <a href="?status={{ code }}" class="btn btn-sm {% if status_filter == code %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ label }}</a>
-    {% endfor %}
-</div>
-
-<div class="mc-card p-4">
-    {% if seller_orders %}
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Seller Order #</th>
-                        <th>Parent Ref</th>
-                        <th>Customer / City</th>
-                        <th>Items</th>
-                        <th>Subtotal</th>
-                        <th>Commission</th>
-                        <th>Net Payout</th>
-                        <th>Status</th>
-                        <th class="text-end">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for so in seller_orders %}
-                        <tr>
-                            <td class="fw-bold">{{ so.seller_order_number }}</td>
-                            <td class="small text-muted">{{ so.order.order_number }}</td>
-                            <td class="small">
-                                <div class="fw-semibold">{{ so.order.shipping_full_name }}</div>
-                                <div class="text-muted">{{ so.order.shipping_city }}</div>
-                            </td>
-                            <td><span class="badge bg-light text-dark border">{{ so.items.count }} line(s)</span></td>
-                            <td class="fw-semibold">{{ currency_symbol }}{{ so.subtotal }}</td>
-                            <td class="small text-danger">-{{ currency_symbol }}{{ so.commission_amount }} ({{ so.commission_rate }}%)</td>
-                            <td class="fw-bold text-success">{{ currency_symbol }}{{ so.seller_net_amount }}</td>
-                            <td><span class="badge badge-status-{{ so.status }}">{{ so.get_status_display }}</span></td>
-                            <td class="text-end">
-                                <a href="{% url 'orders:seller_order_detail' so.seller_order_number %}" class="btn btn-sm btn-primary">
-                                    Manage
-                                </a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <div class="text-center py-5 text-muted">
-            <i class="bi bi-inbox display-5 d-block mb-2"></i>
-            <p class="mb-0">No seller orders match the selected filter.</p>
-        </div>
-    {% endif %}
 </div>
 {% endblock %}

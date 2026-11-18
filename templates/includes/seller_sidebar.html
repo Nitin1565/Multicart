@@ -1,0 +1,58 @@
+<aside class="mc-sidebar">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="mc-icon-clay mc-icon-blue" style="width: 40px; height: 40px; font-size: 1.05rem;">
+                <i class="bi bi-shop"></i>
+            </span>
+            <div>
+                <div class="fw-bold small text-dark text-truncate" style="max-width: 145px;">
+                    {% if seller %}{{ seller.store_name }}{% else %}{{ user.seller_profile.store_name|default:"Seller Hub" }}{% endif %}
+                </div>
+                <div class="text-muted" style="font-size: 0.72rem;">Seller SaaS Workspace</div>
+            </div>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#sellerSidebarCollapse" aria-expanded="false" aria-label="Toggle seller navigation">
+            <i class="bi bi-list"></i>
+        </button>
+    </div>
+
+    <div class="collapse d-lg-block" id="sellerSidebarCollapse">
+        <nav class="mc-sidebar-nav" aria-label="Seller Workspace Navigation">
+            <a href="{% url 'dashboard:seller_overview' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:seller_overview' %}" data-match-exact="true">
+                <i class="bi bi-speedometer2"></i><span>Overview</span>
+            </a>
+            {% if seller %}
+                <a href="{% url 'catalog:seller_storefront' seller.slug %}" class="mc-sidebar-link">
+                    <i class="bi bi-shop-window"></i><span>My Store</span>
+                </a>
+            {% elif user.seller_profile %}
+                <a href="{% url 'catalog:seller_storefront' user.seller_profile.slug %}" class="mc-sidebar-link">
+                    <i class="bi bi-shop-window"></i><span>My Store</span>
+                </a>
+            {% endif %}
+            <a href="{% url 'catalog:seller_product_list' %}" class="mc-sidebar-link" data-match-path="/catalog/seller/products/" data-match-exact="true">
+                <i class="bi bi-box-seam"></i><span>Products &amp; Inventory</span>
+            </a>
+            <a href="{% url 'catalog:seller_product_create' %}" class="mc-sidebar-link" data-match-path="{% url 'catalog:seller_product_create' %}" data-match-exact="true">
+                <i class="bi bi-plus-circle"></i><span>Add Product</span>
+            </a>
+            <a href="{% url 'orders:seller_order_list' %}" class="mc-sidebar-link" data-match-path="/orders/seller/orders/">
+                <i class="bi bi-receipt"></i><span>Incoming Orders</span>
+            </a>
+            <a href="{% url 'dashboard:seller_overview' %}#seller-earnings" class="mc-sidebar-link">
+                <i class="bi bi-wallet2"></i><span>Earnings &amp; Commission</span>
+            </a>
+            <a href="{% url 'accounts:seller_onboarding' %}" class="mc-sidebar-link" data-match-path="{% url 'accounts:seller_onboarding' %}" data-match-exact="true">
+                <i class="bi bi-gear"></i><span>Store Settings</span>
+            </a>
+        </nav>
+
+        <hr class="my-3 opacity-10">
+        <form action="{% url 'accounts:logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start px-3">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+            </button>
+        </form>
+    </div>
+</aside>

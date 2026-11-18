@@ -3,10 +3,15 @@
 {% block title %}My Orders — MultiCart{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-    <div>
-        <h1 class="h3 fw-bold mb-1">My Order History</h1>
-        <p class="text-muted small mb-0">Track your parent purchases and each independent seller's shipment status.</p>
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-blue">
+            <i class="bi bi-box-seam-fill"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">My Order History</h1>
+            <p class="text-muted small mb-0">Track your parent purchases and each independent seller's fulfillment status.</p>
+        </div>
     </div>
     <a href="{% url 'catalog:product_list' %}" class="btn btn-primary btn-sm">
         <i class="bi bi-bag me-1"></i>Shop Marketplace
@@ -17,8 +22,8 @@
     <div class="d-grid gap-4">
         {% for order in orders %}
             <div class="mc-card overflow-hidden">
-                <div class="bg-light px-4 py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="px-4 py-3 border-bottom border-dark border-opacity-10 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background: var(--mc-pale-blue-soft);">
+                    <div class="d-flex flex-wrap align-items-center gap-4">
                         <div>
                             <div class="text-muted small">Parent Order #</div>
                             <div class="fw-bold">{{ order.order_number }}</div>
@@ -29,13 +34,13 @@
                         </div>
                         <div>
                             <div class="text-muted small">Grand Total</div>
-                            <div class="fw-bold text-primary">{{ currency_symbol }}{{ order.grand_total }}</div>
+                            <div class="fw-bold" style="color: var(--mc-navy);">{{ currency_symbol }}{{ order.grand_total }}</div>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
                         <span class="badge badge-status-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
                         <span class="badge badge-status-{{ order.order_status }}">{{ order.get_order_status_display }}</span>
-                        <a href="{% url 'orders:customer_order_detail' order.order_number %}" class="btn btn-primary btn-sm ms-2">
+                        <a href="{% url 'orders:customer_order_detail' order.order_number %}" class="btn btn-primary btn-sm ms-md-2">
                             View Details &amp; Track ({{ order.seller_orders.count }} Seller{{ order.seller_orders.count|pluralize }})
                         </a>
                     </div>
@@ -45,13 +50,13 @@
                     <div class="row g-3">
                         {% for so in order.seller_orders.all %}
                             <div class="col-md-6 col-lg-4">
-                                <div class="border rounded-3 p-3 h-100 bg-white">
+                                <div class="mc-clay-inset p-3 h-100">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span class="fw-bold small">{{ so.seller.store_name }}</span>
+                                        <span class="fw-bold small text-dark">{{ so.seller.store_name }}</span>
                                         <span class="badge badge-status-{{ so.status }}">{{ so.get_status_display }}</span>
                                     </div>
                                     <div class="text-muted small mb-2">Sub-Order: {{ so.seller_order_number }}</div>
-                                    <div class="fw-semibold small">Subtotal: {{ currency_symbol }}{{ so.subtotal }}</div>
+                                    <div class="fw-bold small" style="color: var(--mc-navy);">Subtotal: {{ currency_symbol }}{{ so.subtotal }}</div>
                                 </div>
                             </div>
                         {% endfor %}
@@ -62,7 +67,9 @@
     </div>
 {% else %}
     <div class="mc-card p-5 text-center">
-        <i class="bi bi-box-seam display-4 text-muted mb-3 d-block"></i>
+        <span class="mc-icon-clay mc-icon-lavender mb-3" style="width: 68px; height: 68px;">
+            <i class="bi bi-box-seam"></i>
+        </span>
         <h4 class="fw-bold">No Orders Placed Yet</h4>
         <p class="text-muted mb-4">Add items from multiple sellers into your cart to experience unified multi-vendor checkout.</p>
         <a href="{% url 'catalog:product_list' %}" class="btn btn-primary px-4">Browse Products</a>

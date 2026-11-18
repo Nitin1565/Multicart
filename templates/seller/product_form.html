@@ -3,86 +3,94 @@
 {% block title %}{% if is_edit %}Edit {{ product.name }}{% else %}Add Product{% endif %} — {{ seller.store_name }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
     <div>
-        <h2 class="h4 fw-bold mb-1">{% if is_edit %}Edit Product: {{ product.name }}{% else %}Create New Product{% endif %}</h2>
-        <p class="text-muted small mb-0">Listing under verified seller storefront: <strong>{{ seller.store_name }}</strong></p>
-    </div>
-    <a href="{% url 'catalog:seller_product_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to My Products</a>
-</div>
-
-<div class="row g-4">
-    <div class="col-lg-8">
-        <div class="mc-card p-4">
-            <form method="post" enctype="multipart/form-data" novalidate data-prevent-double-submit>
-                {% csrf_token %}
-                <div class="row g-3">
-                    {% for field in form %}
-                        <div class="{% if field.name in 'category,sku,price,stock' %}col-md-6{% else %}col-12{% endif %}">
-                            {% if field.name == 'is_active' %}
-                                <div class="form-check mt-2">
-                                    {{ field }}
-                                    <label class="form-check-label fw-semibold small">{{ field.label }} (Visible on marketplace)</label>
-                                </div>
-                            {% else %}
-                                <label class="form-label fw-semibold small">{{ field.label }}</label>
-                                {{ field }}
-                            {% endif %}
-                            {% if field.help_text %}
-                                <div class="form-text small">{{ field.help_text }}</div>
-                            {% endif %}
-                            {% if field.errors %}
-                                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div class="mt-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary px-4 fw-semibold" data-loading-text="Saving product...">
-                        <i class="bi bi-check2-circle me-1"></i>{% if is_edit %}Save Changes{% else %}Create Product{% endif %}
-                    </button>
-                    <a href="{% url 'catalog:seller_product_list' %}" class="btn btn-outline-secondary">Cancel</a>
-                </div>
-            </form>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">{% if is_edit %}Edit Product: {{ product.name }}{% else %}Create New Product{% endif %}</h1>
+                <p class="text-muted small mb-0">Listing under verified seller storefront: <strong>{{ seller.store_name }}</strong></p>
+            </div>
+            <a href="{% url 'catalog:seller_product_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to My Products</a>
         </div>
-    </div>
 
-    {% if is_edit %}
-    <div class="col-lg-4">
-        <div class="mc-card p-4">
-            <h5 class="h6 fw-bold mb-3">Additional Gallery Images</h5>
-            <form method="post" enctype="multipart/form-data" class="mb-3">
-                {% csrf_token %}
-                <input type="hidden" name="upload_gallery" value="1">
-                {% for field in gallery_form %}
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold mb-1">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.errors %}
-                            <div class="text-danger small">{{ field.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
-                <button type="submit" class="btn btn-outline-primary btn-sm w-100 mt-2">Upload Gallery Image</button>
-            </form>
-
-            {% if product.gallery_images.all %}
-                <div class="d-grid gap-2">
-                    {% for gimg in product.gallery_images.all %}
-                        <div class="d-flex align-items-center justify-content-between border rounded p-2">
-                            <img src="{{ gimg.image.url }}" alt="{{ gimg.alt_text }}" style="width: 48px; height: 48px; object-fit: cover;" class="rounded">
-                            <span class="small text-muted text-truncate mx-2">{{ gimg.alt_text|default:"Gallery Image" }}</span>
-                            <form action="{% url 'catalog:seller_gallery_image_delete' gimg.id %}" method="post">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                            </form>
+        <div class="row g-4">
+            <div class="{% if is_edit %}col-xl-8{% else %}col-12{% endif %}">
+                <div class="mc-card p-4 p-md-5">
+                    <form method="post" enctype="multipart/form-data" novalidate data-prevent-double-submit>
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            {% for field in form %}
+                                <div class="{% if field.name in 'category,sku,price,stock' %}col-md-6{% else %}col-12{% endif %}">
+                                    {% if field.name == 'is_active' %}
+                                        <div class="mc-clay-inset px-3 py-2 mt-2">
+                                            <div class="form-check mb-0">
+                                                {{ field }}
+                                                <label class="form-check-label fw-semibold small">{{ field.label }} (Visible on marketplace)</label>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <label class="form-label fw-semibold small">{{ field.label }}</label>
+                                        {{ field }}
+                                    {% endif %}
+                                    {% if field.help_text %}
+                                        <div class="form-text small">{{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% if field.errors %}
+                                        <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
                         </div>
-                    {% endfor %}
+
+                        <div class="mt-4 d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary px-4" data-loading-text="Saving product...">
+                                <i class="bi bi-check2-circle me-2"></i>{% if is_edit %}Save Changes{% else %}Create Product{% endif %}
+                            </button>
+                            <a href="{% url 'catalog:seller_product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
                 </div>
+            </div>
+
+            {% if is_edit %}
+            <div class="col-xl-4">
+                <div class="mc-card p-4">
+                    <h5 class="h6 fw-bold mb-3">Additional Gallery Images</h5>
+                    <form method="post" enctype="multipart/form-data" class="mb-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="upload_gallery" value="1">
+                        {% for field in gallery_form %}
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold mb-1">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-danger small">{{ field.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100 mt-2">Upload Gallery Image</button>
+                    </form>
+
+                    {% if product.gallery_images.all %}
+                        <div class="d-grid gap-2">
+                            {% for gimg in product.gallery_images.all %}
+                                <div class="mc-clay-inset d-flex align-items-center justify-content-between p-2">
+                                    <img src="{{ gimg.image.url }}" alt="{{ gimg.alt_text }}" style="width: 48px; height: 48px; object-fit: cover;" class="rounded-3">
+                                    <span class="small text-muted text-truncate mx-2">{{ gimg.alt_text|default:"Gallery Image" }}</span>
+                                    <form action="{% url 'catalog:seller_gallery_image_delete' gimg.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
             {% endif %}
         </div>
     </div>
-    {% endif %}
 </div>
 {% endblock %}

@@ -3,76 +3,82 @@
 {% block title %}Seller Approvals & Governance — MultiCart Admin{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="mc-workspace-grid">
+    {% include "includes/admin_sidebar.html" %}
+
     <div>
-        <h2 class="h4 fw-bold mb-1">Seller Approval &amp; Store Management</h2>
-        <p class="text-muted small mb-0">Approve, reject, or suspend seller accounts across the marketplace.</p>
-    </div>
-    <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Admin Overview</a>
-</div>
-
-<div class="mb-3 d-flex flex-wrap gap-2">
-    <a href="{% url 'dashboard:admin_seller_approvals' %}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-dark{% endif %}">All</a>
-    {% for code, label in approval_choices %}
-        <a href="?status={{ code }}" class="btn btn-sm {% if status_filter == code %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ label }}</a>
-    {% endfor %}
-</div>
-
-<div class="mc-card p-4">
-    {% if sellers %}
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Store Name</th>
-                        <th>Owner</th>
-                        <th>Contact</th>
-                        <th>Status</th>
-                        <th>Created</th>
-                        <th class="text-end">Governance Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for seller in sellers %}
-                        <tr>
-                            <td>
-                                <div class="fw-bold">{{ seller.store_name }}</div>
-                                <div class="small text-muted">Slug: {{ seller.slug }}</div>
-                            </td>
-                            <td>{{ seller.user.full_name }}<div class="small text-muted">@{{ seller.user.username }}</div></td>
-                            <td class="small">{{ seller.user.email }}<br>{{ seller.phone }}</td>
-                            <td><span class="badge badge-status-{{ seller.approval_status }}">{{ seller.get_approval_status_display }}</span></td>
-                            <td class="small text-muted">{{ seller.created_at|date:"M d, Y" }}</td>
-                            <td class="text-end">
-                                {% if seller.approval_status != 'APPROVED' %}
-                                    <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="action" value="approve">
-                                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
-                                    </form>
-                                {% endif %}
-                                {% if seller.approval_status != 'REJECTED' %}
-                                    <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="action" value="reject">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
-                                    </form>
-                                {% endif %}
-                                {% if seller.approval_status == 'APPROVED' %}
-                                    <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="action" value="suspend">
-                                        <button type="submit" class="btn btn-sm btn-outline-warning text-dark">Suspend</button>
-                                    </form>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Seller Approval &amp; Store Management</h1>
+                <p class="text-muted small mb-0">Approve, reject, or suspend seller accounts across the marketplace.</p>
+            </div>
+            <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
         </div>
-    {% else %}
-        <div class="text-center py-4 text-muted">No seller profiles match the selected filter.</div>
-    {% endif %}
+
+        <div class="mb-3 d-flex flex-wrap gap-2">
+            <a href="{% url 'dashboard:admin_seller_approvals' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+            {% for code, label in approval_choices %}
+                <a href="?status={{ code }}" class="btn btn-sm {% if status_filter == code %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="mc-card p-4">
+            {% if sellers %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Store Name</th>
+                                <th>Owner</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th class="text-end">Governance Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for seller in sellers %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">{{ seller.store_name }}</div>
+                                        <div class="small text-muted">Slug: {{ seller.slug }}</div>
+                                    </td>
+                                    <td>{{ seller.user.full_name }}<div class="small text-muted">@{{ seller.user.username }}</div></td>
+                                    <td class="small">{{ seller.user.email }}<br>{{ seller.phone }}</td>
+                                    <td><span class="badge badge-status-{{ seller.approval_status }}">{{ seller.get_approval_status_display }}</span></td>
+                                    <td class="small text-muted">{{ seller.created_at|date:"M d, Y" }}</td>
+                                    <td class="text-end text-nowrap">
+                                        {% if seller.approval_status != 'APPROVED' %}
+                                            <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="approve">
+                                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                            </form>
+                                        {% endif %}
+                                        {% if seller.approval_status != 'REJECTED' %}
+                                            <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="reject">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                            </form>
+                                        {% endif %}
+                                        {% if seller.approval_status == 'APPROVED' %}
+                                            <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="suspend">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">Suspend</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4 text-muted">No seller profiles match the selected filter.</div>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}

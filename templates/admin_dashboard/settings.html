@@ -3,41 +3,47 @@
 {% block title %}Commission & Platform Settings — MultiCart Admin{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-7">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="mc-workspace-grid">
+    {% include "includes/admin_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <h1 class="h3 fw-bold mb-1">Commission &amp; Marketplace Settings</h1>
                 <p class="text-muted small mb-0">Configure the platform commission percentage applied to new SellerOrders.</p>
             </div>
-            <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Back</a>
+            <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
         </div>
 
-        <div class="mc-card p-4 p-md-5">
-            <form method="post" data-prevent-double-submit>
-                {% csrf_token %}
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Platform Commission Percentage (%)</label>
-                    <input type="number" step="0.01" min="0" max="50" name="commission_percent" value="{{ platform_setting.commission_percent }}" class="form-control" required>
-                    <div class="form-text small">
-                        Deducted from each SellerOrder subtotal during checkout. Existing historical orders retain their snapshotted commission rate.
-                    </div>
-                </div>
+        <div class="row">
+            <div class="col-xl-8">
+                <div class="mc-card p-4 p-md-5">
+                    <form method="post" data-prevent-double-submit>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Platform Commission Percentage (%)</label>
+                            <input type="number" step="0.01" min="0" max="50" name="commission_percent" value="{{ platform_setting.commission_percent }}" class="form-control" required>
+                            <div class="form-text small">
+                                Deducted from each SellerOrder subtotal during checkout. Existing historical orders retain their snapshotted commission rate.
+                            </div>
+                        </div>
 
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Default Per-Seller Shipping Fee ({{ currency_symbol }})</label>
-                    <input type="number" step="0.01" min="0" name="default_shipping_fee" value="{{ platform_setting.default_shipping_fee }}" class="form-control" required>
-                </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Default Per-Seller Shipping Fee ({{ currency_symbol }})</label>
+                            <input type="number" step="0.01" min="0" name="default_shipping_fee" value="{{ platform_setting.default_shipping_fee }}" class="form-control" required>
+                        </div>
 
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">Free Shipping Subtotal Threshold ({{ currency_symbol }})</label>
-                    <input type="number" step="0.01" min="0" name="free_shipping_threshold" value="{{ platform_setting.free_shipping_threshold }}" class="form-control" required>
-                </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Free Shipping Subtotal Threshold ({{ currency_symbol }})</label>
+                            <input type="number" step="0.01" min="0" name="free_shipping_threshold" value="{{ platform_setting.free_shipping_threshold }}" class="form-control" required>
+                        </div>
 
-                <button type="submit" class="btn btn-primary px-4 fw-semibold" data-loading-text="Saving settings...">
-                    <i class="bi bi-save me-1"></i>Save Commission &amp; Shipping Settings
-                </button>
-            </form>
+                        <button type="submit" class="btn btn-primary px-4" data-loading-text="Saving settings...">
+                            <i class="bi bi-save me-2"></i>Save Commission &amp; Shipping Settings
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 </div>

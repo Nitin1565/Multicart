@@ -3,7 +3,7 @@
 {% block title %}Order {{ order.order_number }} Details — MultiCart{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb small mb-1">
@@ -17,7 +17,7 @@
         <span class="badge badge-status-{{ order.payment_status }} fs-6">{{ order.get_payment_method_display }}: {{ order.get_payment_status_display }}</span>
         <span class="badge badge-status-{{ order.order_status }} fs-6">{{ order.get_order_status_display }}</span>
         {% if order.payment_method == 'RAZORPAY' and order.payment_status != 'SUCCESS' and order.order_status != 'CANCELLED' %}
-            <a href="{% url 'payments:razorpay_pay' order.order_number %}" class="btn btn-primary btn-sm fw-semibold">
+            <a href="{% url 'payments:razorpay_pay' order.order_number %}" class="btn btn-primary btn-sm">
                 <i class="bi bi-qr-code-scan me-1"></i>Complete / Retry UPI Payment
             </a>
         {% endif %}
@@ -33,9 +33,9 @@
             </h5>
             <div class="fw-bold">{{ order.shipping_full_name }}</div>
             <div class="small text-muted mb-1">{{ order.shipping_email }} &bull; {{ order.shipping_phone }}</div>
-            <div class="small">{{ order.formatted_shipping_address }}</div>
+            <div class="small text-secondary">{{ order.formatted_shipping_address }}</div>
             {% if order.order_notes %}
-                <div class="mt-2 p-2 rounded bg-light small text-secondary">
+                <div class="mc-clay-inset mt-3 p-2 px-3 small text-secondary">
                     <strong>Delivery Notes:</strong> {{ order.order_notes }}
                 </div>
             {% endif %}
@@ -45,18 +45,18 @@
     <div class="col-lg-4">
         <div class="mc-card p-4 h-100">
             <h5 class="h6 fw-bold text-uppercase text-muted mb-3">Parent Financial Summary</h5>
-            <div class="d-flex justify-content-between small mb-1">
+            <div class="d-flex justify-content-between small mb-2">
                 <span class="text-muted">Combined Items Subtotal</span>
                 <span class="fw-semibold">{{ currency_symbol }}{{ order.subtotal }}</span>
             </div>
-            <div class="d-flex justify-content-between small mb-1">
+            <div class="d-flex justify-content-between small mb-2">
                 <span class="text-muted">Shipping Total</span>
                 <span class="fw-semibold">{{ currency_symbol }}{{ order.shipping_total }}</span>
             </div>
-            <hr class="my-2">
+            <hr class="my-2 opacity-10">
             <div class="d-flex justify-content-between align-items-center">
                 <span class="fw-bold">Parent Grand Total</span>
-                <span class="fs-5 fw-bold text-primary">{{ currency_symbol }}{{ order.grand_total }}</span>
+                <span class="fs-4 fw-bold" style="color: var(--mc-navy);">{{ currency_symbol }}{{ order.grand_total }}</span>
             </div>
         </div>
     </div>
@@ -70,10 +70,10 @@
 <div class="d-grid gap-4">
     {% for so in order.seller_orders.all %}
         <div class="mc-card overflow-hidden">
-            <div class="bg-light px-4 py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
-                    <span class="badge bg-dark me-2">Seller Order #{{ forloop.counter }}</span>
-                    <span class="fw-bold me-2">{{ so.seller_order_number }}</span>
+            <div class="px-4 py-3 border-bottom border-dark border-opacity-10 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: var(--mc-pale-blue-soft);">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge" style="background: var(--mc-navy); color: #FFFFFF;">Seller Order #{{ forloop.counter }}</span>
+                    <span class="fw-bold">{{ so.seller_order_number }}</span>
                     <a href="{% url 'catalog:seller_storefront' so.seller.slug %}" class="mc-seller-chip">
                         <i class="bi bi-shop"></i>{{ so.seller.store_name }}
                     </a>
@@ -87,7 +87,7 @@
             <div class="p-4">
                 <!-- Shipment Tracking Banner -->
                 {% if so.shipment %}
-                    <div class="p-3 rounded-3 bg-light border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                    <div class="mc-clay-inset p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
                         <div>
                             <i class="bi bi-truck text-primary me-1"></i>
                             <strong>Shipment Status:</strong>
@@ -110,7 +110,7 @@
                 {% endif %}
 
                 {% if so.cancellation_reason %}
-                    <div class="alert alert-danger small py-2 mb-3">
+                    <div class="alert mc-alert alert-danger small py-2 mb-3">
                         <i class="bi bi-info-circle me-1"></i><strong>Cancellation / Rejection Note:</strong> {{ so.cancellation_reason }}
                         {% if so.is_restocked %}
                             <span class="badge bg-secondary ms-2">Inventory Restocked</span>
@@ -121,7 +121,7 @@
                 <!-- Snapshotted Order Items -->
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
-                        <thead class="table-light">
+                        <thead>
                             <tr>
                                 <th>Product (Checkout Snapshot)</th>
                                 <th>SKU</th>
@@ -153,11 +153,11 @@
                 </div>
 
                 {% if so.is_customer_cancellable %}
-                    <div class="border-top pt-3 mt-3 d-flex justify-content-end">
+                    <div class="border-top border-dark border-opacity-10 pt-3 mt-3 d-flex justify-content-end">
                         <form action="{% url 'orders:customer_cancel_seller_order' so.id %}" method="post" class="d-flex flex-wrap align-items-center gap-2" data-prevent-double-submit>
                             {% csrf_token %}
                             <input type="text" name="reason" class="form-control form-control-sm" placeholder="Optional cancellation reason..." style="width: 240px;">
-                            <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold" data-loading-text="Cancelling...">
+                            <button type="submit" class="btn btn-outline-danger btn-sm" data-loading-text="Cancelling...">
                                 <i class="bi bi-x-circle me-1"></i>Cancel This Seller Sub-Order
                             </button>
                         </form>

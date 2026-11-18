@@ -7,16 +7,16 @@
     <div class="col-lg-4">
         <div class="mc-card p-4">
             <div class="d-flex align-items-center gap-3 mb-3">
-                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 56px; height: 56px;">
+                <span class="mc-icon-clay mc-icon-navy fw-bold" style="width: 58px; height: 58px; font-size: 1.4rem;">
                     {{ user.username|slice:":1"|upper }}
-                </div>
+                </span>
                 <div>
                     <h5 class="fw-bold mb-0">{{ user.full_name }}</h5>
                     <div class="text-muted small">@{{ user.username }}</div>
-                    <span class="badge bg-primary mt-1">{{ user.get_role_display }}</span>
+                    <span class="badge mt-1" style="background: var(--mc-pale-blue); color: var(--mc-navy);">{{ user.get_role_display }}</span>
                 </div>
             </div>
-            <hr>
+            <hr class="opacity-10">
             <div class="d-grid gap-2">
                 <a href="{% url 'dashboard:customer_overview' %}" class="btn btn-outline-primary btn-sm text-start">
                     <i class="bi bi-speedometer2 me-2"></i>Customer Dashboard
@@ -24,8 +24,11 @@
                 <a href="/orders/my-orders/" class="btn btn-outline-secondary btn-sm text-start">
                     <i class="bi bi-box-seam me-2"></i>My Orders
                 </a>
+                <a href="/cart/" class="btn btn-outline-secondary btn-sm text-start">
+                    <i class="bi bi-cart3 me-2"></i>Shopping Cart ({{ cart_item_count|default:0 }})
+                </a>
                 {% if user.is_seller %}
-                    <a href="{% url 'accounts:seller_onboarding' %}" class="btn btn-outline-info btn-sm text-start">
+                    <a href="{% url 'accounts:seller_onboarding' %}" class="btn btn-outline-primary btn-sm text-start">
                         <i class="bi bi-shop me-2"></i>Seller Store Settings
                     </a>
                 {% endif %}
@@ -34,8 +37,8 @@
     </div>
 
     <div class="col-lg-8">
-        <div class="mc-card p-4">
-            <h4 class="h5 fw-bold mb-1">Profile &amp; Default Shipping Address</h4>
+        <div class="mc-card p-4 p-md-5">
+            <h1 class="h4 fw-bold mb-1">Profile &amp; Default Shipping Address</h1>
             <p class="text-muted small mb-4">
                 Your saved shipping address pre-fills checkout automatically. Orders store an immutable snapshot at checkout time.
             </p>
@@ -55,8 +58,8 @@
                 </div>
 
                 <div class="mt-4">
-                    <button type="submit" class="btn btn-primary px-4 fw-semibold" data-loading-text="Saving...">
-                        <i class="bi bi-check2-circle me-1"></i>Save Profile &amp; Address
+                    <button type="submit" class="btn btn-primary px-4" data-loading-text="Saving...">
+                        <i class="bi bi-check2-circle me-2"></i>Save Profile &amp; Address
                     </button>
                 </div>
             </form>

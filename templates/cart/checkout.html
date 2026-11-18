@@ -3,12 +3,17 @@
 {% block title %}Unified Multi-Vendor Checkout — MultiCart{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-    <div>
-        <h1 class="h3 fw-bold mb-1">Unified Multi-Vendor Checkout</h1>
-        <p class="text-muted small mb-0">
-            One checkout creates <strong>1 Parent Order</strong> and <strong>{{ summary.seller_count }} independent Seller Order(s)</strong>.
-        </p>
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-navy">
+            <i class="bi bi-shield-lock-fill"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">Unified Multi-Vendor Checkout</h1>
+            <p class="text-muted small mb-0">
+                One checkout creates <strong>1 Parent Order</strong> and <strong>{{ summary.seller_count }} independent Seller Order(s)</strong>.
+            </p>
+        </div>
     </div>
     <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Cart</a>
 </div>
@@ -20,10 +25,13 @@
     <div class="row g-4">
         <!-- Shipping Address & Payment Choice -->
         <div class="col-lg-7">
-            <div class="mc-card p-4 mb-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-primary me-2"></i>1. Shipping Address Snapshot</h5>
-                <p class="text-muted small mb-3">
-                    This address will be snapshotted permanently onto your Parent Order so future profile changes never alter this order's destination.
+            <div class="mc-card p-4 p-md-5 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge" style="background: var(--mc-navy); color: #FFFFFF;">Step 1</span>
+                    <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-primary me-1"></i>Shipping Address Snapshot</h5>
+                </div>
+                <p class="text-muted small mb-4">
+                    This address is snapshotted permanently onto your Parent Order so future profile edits never alter this order's destination.
                 </p>
 
                 <div class="row g-3">
@@ -78,13 +86,16 @@
                 </div>
             </div>
 
-            <div class="mc-card p-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-credit-card-2-front-fill text-primary me-2"></i>2. Payment Method</h5>
-                <div class="d-grid gap-2">
+            <div class="mc-card p-4 p-md-5">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge" style="background: var(--mc-navy); color: #FFFFFF;">Step 2</span>
+                    <h5 class="fw-bold mb-0"><i class="bi bi-credit-card-2-front-fill text-primary me-1"></i>Select Payment Method</h5>
+                </div>
+                <div class="d-grid gap-3">
                     {% for radio in form.payment_method %}
-                        <label class="border rounded-3 p-3 d-flex align-items-center gap-3 bg-light" style="cursor: pointer;">
+                        <label class="mc-clay-inset p-3 d-flex align-items-center gap-3" style="cursor: pointer;">
                             {{ radio.tag }}
-                            <span class="fw-semibold small">{{ radio.choice_label }}</span>
+                            <span class="fw-semibold small text-dark">{{ radio.choice_label }}</span>
                         </label>
                     {% endfor %}
                 </div>
@@ -96,30 +107,35 @@
 
         <!-- Seller-Grouped Order Splitting Preview & Submit -->
         <div class="col-lg-5">
-            <div class="mc-card p-4 sticky-top" style="top: 1.5rem;">
-                <h5 class="fw-bold mb-3">3. Multi-Seller Order Split Breakdown</h5>
+            <div class="mc-card p-4 sticky-top" style="top: 7rem;">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge" style="background: var(--mc-navy); color: #FFFFFF;">Step 3</span>
+                    <h5 class="fw-bold mb-0">Multi-Seller Order Split Breakdown</h5>
+                </div>
                 <p class="small text-muted mb-3">
-                    All prices and subtotals are verified directly from the database.
+                    All prices, stock levels, and seller subtotals are verified directly from the database.
                 </p>
 
-                {% for group in summary.seller_groups %}
-                    <div class="border rounded-3 p-3 mb-3 bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-bold small text-primary">
-                                <i class="bi bi-shop me-1"></i>Child Order #{{ forloop.counter }}: {{ group.seller.store_name }}
-                            </span>
-                            <span class="badge bg-white text-dark border">{{ currency_symbol }}{{ group.subtotal }}</span>
-                        </div>
-                        {% for line in group.items %}
-                            <div class="d-flex justify-content-between small text-muted py-1">
-                                <span>{{ line.quantity }} &times; {{ line.product.name }}</span>
-                                <span class="fw-medium text-dark">{{ currency_symbol }}{{ line.line_total }}</span>
+                <div class="d-grid gap-3 mb-3">
+                    {% for group in summary.seller_groups %}
+                        <div class="mc-clay-inset p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold small" style="color: var(--mc-navy);">
+                                    <i class="bi bi-shop me-1 text-primary"></i>Child Order #{{ forloop.counter }}: {{ group.seller.store_name }}
+                                </span>
+                                <span class="badge bg-white text-dark shadow-sm">{{ currency_symbol }}{{ group.subtotal }}</span>
                             </div>
-                        {% endfor %}
-                    </div>
-                {% endfor %}
+                            {% for line in group.items %}
+                                <div class="d-flex justify-content-between small text-muted py-1">
+                                    <span>{{ line.quantity }} &times; {{ line.product.name }}</span>
+                                    <span class="fw-semibold text-dark">{{ currency_symbol }}{{ line.line_total }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
 
-                <div class="border-top pt-3">
+                <div class="border-top border-dark border-opacity-10 pt-3">
                     <div class="d-flex justify-content-between small mb-2">
                         <span class="text-muted">Items Subtotal ({{ summary.total_items }} item{{ summary.total_items|pluralize }})</span>
                         <span class="fw-semibold">{{ currency_symbol }}{{ summary.subtotal }}</span>
@@ -128,22 +144,22 @@
                         <span class="text-muted">Shipping Total</span>
                         <span class="fw-semibold">
                             {% if summary.shipping_total == 0 %}
-                                <span class="text-success">FREE</span>
+                                <span class="badge badge-status-APPROVED">FREE</span>
                             {% else %}
                                 {{ currency_symbol }}{{ summary.shipping_total }}
                             {% endif %}
                         </span>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center pt-2 border-top mb-4">
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-dark border-opacity-10 mb-4">
                         <span class="fw-bold fs-5">Parent Grand Total</span>
-                        <span class="fw-bold fs-4 text-primary">{{ currency_symbol }}{{ summary.grand_total }}</span>
+                        <span class="fw-bold fs-4" style="color: var(--mc-navy);">{{ currency_symbol }}{{ summary.grand_total }}</span>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold" data-loading-text="Splitting & Placing Order...">
+                    <button type="submit" class="btn btn-primary btn-lg w-100" data-loading-text="Splitting & Placing Order...">
                         <i class="bi bi-lock-fill me-2"></i>Place Order ({{ currency_symbol }}{{ summary.grand_total }})
                     </button>
-                    <div class="text-center small text-muted mt-2">
-                        <i class="bi bi-shield-lock me-1"></i>Protected by atomic database transaction &amp; idempotency token
+                    <div class="text-center small text-muted mt-3">
+                        <i class="bi bi-shield-check me-1 text-success"></i>Protected by atomic database transaction &amp; idempotency token
                     </div>
                 </div>
             </div>

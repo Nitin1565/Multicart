@@ -16,23 +16,25 @@
     <div class="row g-4 g-lg-5">
         <!-- Product Image & Gallery -->
         <div class="col-lg-5">
-            <div class="rounded-4 bg-light border d-flex align-items-center justify-content-center overflow-hidden mb-3" style="height: 360px;">
+            <div class="mc-clay-inset d-flex align-items-center justify-content-center overflow-hidden mb-3 p-3" style="height: 380px;">
                 {% if product.image %}
-                    <img id="mainProductImage" src="{{ product.image.url }}" alt="{{ product.name }}" class="w-100 h-100" style="object-fit: contain;">
+                    <img id="mainProductImage" src="{{ product.image.url }}" alt="{{ product.name }}" class="w-100 h-100 rounded-3" style="object-fit: contain;">
                 {% else %}
                     <div class="text-center text-secondary p-4">
-                        <i class="bi bi-box-seam display-1 text-primary opacity-75 d-block mb-2"></i>
-                        <span class="fw-semibold">{{ product.name }}</span>
+                        <span class="mc-icon-clay mc-icon-blue mb-3" style="width: 72px; height: 72px; font-size: 2rem;">
+                            <i class="bi bi-box-seam"></i>
+                        </span>
+                        <div class="fw-bold">{{ product.name }}</div>
                     </div>
                 {% endif %}
             </div>
             {% if gallery_images %}
                 <div class="d-flex gap-2 overflow-auto pb-2">
                     {% if product.image %}
-                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rounded border" style="width: 72px; height: 72px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src=this.src">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rounded-3 border shadow-sm" style="width: 74px; height: 74px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src=this.src">
                     {% endif %}
                     {% for gimg in gallery_images %}
-                        <img src="{{ gimg.image.url }}" alt="{{ gimg.alt_text|default:product.name }}" class="rounded border" style="width: 72px; height: 72px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src=this.src">
+                        <img src="{{ gimg.image.url }}" alt="{{ gimg.alt_text|default:product.name }}" class="rounded-3 border shadow-sm" style="width: 74px; height: 74px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src=this.src">
                     {% endfor %}
                 </div>
             {% endif %}
@@ -40,26 +42,26 @@
 
         <!-- Product Details & Purchase Box -->
         <div class="col-lg-7">
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                 <a href="{% url 'catalog:seller_storefront' product.seller.slug %}" class="mc-seller-chip">
                     <i class="bi bi-shop"></i>Sold by {{ product.seller.store_name }}
                 </a>
                 <span class="badge bg-light text-secondary border">SKU: {{ product.sku }}</span>
                 {% if product.review_count > 0 %}
-                    <span class="badge bg-warning text-dark">
-                        <i class="bi bi-star-fill me-1"></i>{{ product.average_rating }} ({{ product.review_count }} review{{ product.review_count|pluralize }})
+                    <span class="badge" style="background: var(--mc-peach-soft); color: #7C2D12;">
+                        <i class="bi bi-star-fill text-warning me-1"></i>{{ product.average_rating }} ({{ product.review_count }} review{{ product.review_count|pluralize }})
                     </span>
                 {% endif %}
             </div>
 
-            <h1 class="h3 fw-bold mb-2">{{ product.name }}</h1>
-            <div class="display-6 fw-bold text-primary mb-3">{{ currency_symbol }}{{ product.price }}</div>
+            <h1 class="h2 fw-bold mb-2">{{ product.name }}</h1>
+            <div class="display-6 fw-bold mb-3" style="color: var(--mc-navy);">{{ currency_symbol }}{{ product.price }}</div>
 
             <p class="text-secondary mb-4">{{ product.description|linebreaksbr }}</p>
 
-            <div class="p-3 rounded-3 bg-light border mb-4">
+            <div class="mc-clay-inset p-3 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="small fw-semibold">Availability:</span>
+                    <span class="small fw-semibold">Stock Availability</span>
                     {% if product.stock > 0 %}
                         <span class="badge badge-status-APPROVED"><i class="bi bi-check-circle me-1"></i>In Stock ({{ product.stock }} available)</span>
                     {% else %}
@@ -67,31 +69,31 @@
                     {% endif %}
                 </div>
                 <div class="d-flex justify-content-between align-items-center small text-muted">
-                    <span>Seller Storefront:</span>
-                    <a href="{% url 'catalog:seller_storefront' product.seller.slug %}" class="fw-semibold text-decoration-none">
+                    <span>Fulfilled Independently By</span>
+                    <a href="{% url 'catalog:seller_storefront' product.seller.slug %}" class="fw-bold text-decoration-none">
                         {{ product.seller.store_name }} &rarr;
                     </a>
                 </div>
             </div>
 
             {% if product.is_purchasable %}
-                <form action="/cart/add/{{ product.id }}/" method="post" class="row g-2 align-items-center">
+                <form action="/cart/add/{{ product.id }}/" method="post" class="row g-3 align-items-center">
                     {% csrf_token %}
                     <div class="col-auto">
                         <label for="qtyInput" class="visually-hidden">Quantity</label>
                         <div class="input-group">
                             <span class="input-group-text small">Qty</span>
-                            <input type="number" id="qtyInput" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control text-center" style="width: 85px;">
+                            <input type="number" id="qtyInput" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control text-center fw-bold" style="width: 90px;">
                         </div>
                     </div>
                     <div class="col-sm-auto flex-grow-1">
-                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
                             <i class="bi bi-cart-plus me-2"></i>Add to Multi-Vendor Cart
                         </button>
                     </div>
                 </form>
             {% else %}
-                <button class="btn btn-secondary btn-lg w-100" disabled>Currently Unavailable</button>
+                <button class="btn btn-outline-secondary btn-lg w-100" disabled>Currently Unavailable</button>
             {% endif %}
         </div>
     </div>
@@ -105,20 +107,20 @@
             {% if reviews %}
                 <div class="d-grid gap-3">
                     {% for review in reviews %}
-                        <div class="border-bottom pb-3">
+                        <div class="mc-clay-inset p-3">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <div class="fw-bold small">
                                     {{ review.customer.full_name }}
                                     {% if review.is_verified_purchase %}
-                                        <span class="badge bg-success-subtle text-success ms-1"><i class="bi bi-patch-check-fill me-1"></i>Verified Purchase</span>
+                                        <span class="badge badge-status-APPROVED ms-1"><i class="bi bi-patch-check-fill me-1"></i>Verified Purchase</span>
                                     {% endif %}
                                 </div>
-                                <span class="text-warning small fw-bold">
-                                    {{ review.rating }} / 5 <i class="bi bi-star-fill"></i>
+                                <span class="badge bg-white text-dark shadow-sm">
+                                    {{ review.rating }} / 5 <i class="bi bi-star-fill text-warning"></i>
                                 </span>
                             </div>
                             <p class="small text-secondary mb-1">{{ review.comment }}</p>
-                            <div class="text-muted" style="font-size: 0.75rem;">Reviewed on {{ review.created_at|date:"M d, Y" }}</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">Reviewed on {{ review.created_at|date:"M d, Y" }}</div>
                         </div>
                     {% endfor %}
                 </div>
@@ -142,7 +144,7 @@
                         <label class="form-label small fw-semibold">{{ review_form.comment.label }}</label>
                         {{ review_form.comment }}
                     </div>
-                    <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold">
+                    <button type="submit" class="btn btn-primary btn-sm">
                         <i class="bi bi-send me-1"></i>{% if user_review %}Update Review{% else %}Submit Review{% endif %}
                     </button>
                 </form>

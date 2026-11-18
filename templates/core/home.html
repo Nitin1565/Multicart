@@ -3,54 +3,104 @@
 {% block title %}MultiCart — Shop Across Independent Sellers in One Cart{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="mc-hero mb-5 shadow">
-    <div class="row align-items-center g-4">
+<!-- Claymorphic Hero Section -->
+<section class="mc-hero mb-5">
+    <div class="row align-items-center g-4 g-lg-5 position-relative" style="z-index: 2;">
         <div class="col-lg-7">
-            <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2 mb-3">
+            <span class="badge px-3 py-2 mb-3" style="background: rgba(217, 230, 250, 0.16); color: var(--mc-pale-blue); border: 1px solid rgba(217, 230, 250, 0.25);">
                 <i class="bi bi-stars me-1"></i>Multi-Vendor Order Splitting Marketplace
             </span>
             <h1 class="display-5 fw-bold mb-3">One Shopping Cart.<br>Multiple Independent Sellers.</h1>
-            <p class="lead text-light opacity-75 mb-4">
-                Combine products from any number of verified sellers into a single checkout.
-                MultiCart automatically splits your purchase into seller-specific fulfillment orders while you track everything in one place.
+            <p class="lead opacity-75 mb-4" style="color: #E2E8F0;">
+                Discover verified independent storefronts, combine products across sellers into a single unified cart, and check out once — while MultiCart automatically splits seller fulfillment.
             </p>
+
+            <!-- Hero Search Bar -->
+            <form action="{% url 'catalog:product_list' %}" method="get" class="mb-4">
+                <div class="input-group mc-nav-search p-1" style="max-width: 540px;">
+                    <input type="search" name="q" class="form-control ps-3" placeholder="Search keyboards, headphones, monitors, or stores..." aria-label="Search products">
+                    <button type="submit" class="btn btn-clay-accent px-4 fw-semibold">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+            </form>
+
             <div class="d-flex flex-wrap gap-3">
-                <a href="/catalog/products/" class="btn btn-primary btn-lg px-4 fw-semibold">
-                    <i class="bi bi-bag-heart me-2"></i>Explore Marketplace
+                <a href="{% url 'catalog:product_list' %}" class="btn btn-clay-accent btn-lg px-4">
+                    <i class="bi bi-bag-heart me-2"></i>Shop Now
                 </a>
                 {% if not user.is_authenticated %}
-                    <a href="{% url 'accounts:register_seller' %}" class="btn btn-outline-light btn-lg px-4">
-                        <i class="bi bi-shop me-2"></i>Open Your Seller Store
+                    <a href="{% url 'accounts:register_seller' %}" class="btn btn-lg px-4 text-white" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);">
+                        <i class="bi bi-shop me-2"></i>Become a Seller
                     </a>
                 {% endif %}
             </div>
         </div>
+
         <div class="col-lg-5">
-            <div class="bg-white text-dark p-4 rounded-4 shadow-lg">
+            <div class="mc-hero-split-card">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="fw-bold text-uppercase small text-muted">How Order Splitting Works</span>
-                    <span class="badge bg-success">Atomic Checkout</span>
+                    <span class="fw-bold text-uppercase small text-muted">Order Splitting Engine</span>
+                    <span class="badge badge-status-APPROVED"><i class="bi bi-shield-check me-1"></i>Atomic Split</span>
                 </div>
-                <div class="border rounded-3 p-3 mb-3 bg-light">
-                    <div class="fw-bold small mb-2"><i class="bi bi-cart-check text-primary me-1"></i>Unified Customer Checkout (₹12,000)</div>
-                    <div class="d-flex justify-content-between small text-muted border-bottom py-1">
-                        <span>Keyboard + Mouse (Seller A)</span>
-                        <span class="fw-semibold text-dark">₹2,500</span>
+
+                <div class="mc-clay-inset p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center fw-bold small mb-2">
+                        <span><i class="bi bi-cart-check-fill text-primary me-1"></i>1 Customer Checkout</span>
+                        <span class="fs-6" style="color: var(--mc-navy);">{{ currency_symbol }}12,000</span>
                     </div>
-                    <div class="d-flex justify-content-between small text-muted border-bottom py-1">
-                        <span>Headphones (Seller B)</span>
-                        <span class="fw-semibold text-dark">₹1,500</span>
-                    </div>
-                    <div class="d-flex justify-content-between small text-muted pt-1">
-                        <span>4K Monitor (Seller C)</span>
-                        <span class="fw-semibold text-dark">₹8,000</span>
+                    <div class="d-grid gap-2 small">
+                        <div class="d-flex justify-content-between align-items-center bg-white px-3 py-2 rounded-3 shadow-sm">
+                            <span class="text-secondary"><strong class="text-dark">Seller A:</strong> Keyboard + Mouse</span>
+                            <span class="fw-bold text-dark">{{ currency_symbol }}2,500</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center bg-white px-3 py-2 rounded-3 shadow-sm">
+                            <span class="text-secondary"><strong class="text-dark">Seller B:</strong> Headphones</span>
+                            <span class="fw-bold text-dark">{{ currency_symbol }}1,500</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center bg-white px-3 py-2 rounded-3 shadow-sm">
+                            <span class="text-secondary"><strong class="text-dark">Seller C:</strong> 4K Monitor</span>
+                            <span class="fw-bold text-dark">{{ currency_symbol }}8,000</span>
+                        </div>
                     </div>
                 </div>
-                <div class="small text-secondary">
-                    <i class="bi bi-diagram-3-fill text-primary me-1"></i>
-                    Creates <strong>1 Parent Order</strong> &amp; <strong>3 Independent SellerOrders</strong> in one atomic transaction.
+
+                <div class="small text-secondary d-flex align-items-center gap-2">
+                    <i class="bi bi-diagram-3-fill text-primary fs-5"></i>
+                    <span>Generates <strong>1 Parent Order</strong> &amp; <strong>3 Child SellerOrders</strong> in one atomic transaction.</span>
                 </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How Unified Multi-Vendor Checkout Works -->
+<section class="mb-5">
+    <div class="text-center mb-4">
+        <span class="badge mb-2" style="background: var(--mc-pale-blue); color: var(--mc-navy);">How MultiCart Works</span>
+        <h2 class="h3 fw-bold mb-1">Seamless Multi-Seller Shopping &amp; Fulfillment</h2>
+        <p class="text-muted small mb-0">Built for transparent seller separation and atomic inventory reliability</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="mc-card mc-clay-pastel-blue p-4 h-100">
+                <span class="mc-icon-clay mc-icon-navy mb-3"><i class="bi bi-cart-plus"></i></span>
+                <h5 class="h6 fw-bold mb-2">1. Shop Across Sellers</h5>
+                <p class="small text-secondary mb-0">Add products from any approved seller into one persistent cart, automatically grouped by storefront.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mc-card mc-clay-pastel-lavender p-4 h-100">
+                <span class="mc-icon-clay mc-icon-lavender mb-3"><i class="bi bi-diagram-3-fill"></i></span>
+                <h5 class="h6 fw-bold mb-2">2. One Checkout, Smart Split</h5>
+                <p class="small text-secondary mb-0">Pay once via Razorpay UPI ID, QR Code, or COD. MultiCart atomically creates one child order per seller.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mc-card mc-clay-pastel-mint p-4 h-100">
+                <span class="mc-icon-clay mc-icon-mint mb-3"><i class="bi bi-truck"></i></span>
+                <h5 class="h6 fw-bold mb-2">3. Independent Tracking</h5>
+                <p class="small text-secondary mb-0">Each seller ships independently with carrier tracking while you monitor everything under one parent order.</p>
             </div>
         </div>
     </div>
@@ -60,19 +110,22 @@
 {% if categories %}
 <section class="mb-5">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="h4 fw-bold mb-0">Shop by Category</h3>
-        <a href="/catalog/products/" class="text-decoration-none small fw-semibold">View All &rarr;</a>
+        <div>
+            <h3 class="h4 fw-bold mb-0">Shop by Category</h3>
+            <p class="text-muted small mb-0">Explore curated product collections across verified sellers</p>
+        </div>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary btn-sm">View All &rarr;</a>
     </div>
     <div class="row g-3">
         {% for category in categories %}
             <div class="col-6 col-md-4 col-lg-3">
-                <a href="/catalog/category/{{ category.slug }}/" class="text-decoration-none">
-                    <div class="mc-card mc-card-hover p-3 text-center h-100">
-                        <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px;">
-                            <i class="bi bi-grid-1x2-fill fs-5"></i>
-                        </div>
-                        <h6 class="fw-bold text-dark mb-1">{{ category.name }}</h6>
-                        <span class="small text-muted">Browse Products</span>
+                <a href="{% url 'catalog:category_detail' category.slug %}" class="text-decoration-none">
+                    <div class="mc-card mc-card-hover p-3 text-center h-100 d-flex flex-column align-items-center justify-content-center">
+                        <span class="mc-icon-clay {% cycle 'mc-icon-blue' 'mc-icon-lavender' 'mc-icon-mint' 'mc-icon-peach' %} mb-2">
+                            <i class="bi bi-grid-1x2-fill"></i>
+                        </span>
+                        <h6 class="fw-bold mb-1">{{ category.name }}</h6>
+                        <span class="small text-muted">Browse Products &rarr;</span>
                     </div>
                 </a>
             </div>
@@ -83,70 +136,27 @@
 
 <!-- Featured Products -->
 <section class="mb-5">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h3 class="h4 fw-bold mb-0">Featured Marketplace Products</h3>
-            <p class="text-muted small mb-0">Curated items from verified independent sellers</p>
+            <p class="text-muted small mb-0">Fresh listings from verified independent sellers</p>
         </div>
-        <a href="/catalog/products/" class="btn btn-outline-primary btn-sm">Browse All Products</a>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary btn-sm">Browse All Products</a>
     </div>
 
     {% if featured_products %}
         <div class="row g-4">
             {% for product in featured_products %}
                 <div class="col-sm-6 col-lg-3">
-                    <div class="mc-card mc-card-hover h-100 d-flex flex-column">
-                        <a href="/catalog/product/{{ product.slug }}/" class="mc-product-img-wrap text-decoration-none">
-                            {% if product.image %}
-                                <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                            {% else %}
-                                <div class="text-center text-secondary">
-                                    <i class="bi bi-box-seam display-5 d-block mb-1"></i>
-                                    <span class="small">{{ product.category.name }}</span>
-                                </div>
-                            {% endif %}
-                        </a>
-                        <div class="p-3 d-flex flex-column flex-grow-1">
-                            <div class="mb-2">
-                                <a href="/catalog/seller/{{ product.seller.slug }}/" class="mc-seller-chip">
-                                    <i class="bi bi-shop"></i>{{ product.seller.store_name }}
-                                </a>
-                            </div>
-                            <h6 class="fw-bold mb-1">
-                                <a href="/catalog/product/{{ product.slug }}/" class="text-dark text-decoration-none">{{ product.name }}</a>
-                            </h6>
-                            <p class="small text-muted mb-3 flex-grow-1">{{ product.description|truncatewords:12 }}</p>
-                            <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
-                                <div>
-                                    <span class="fs-5 fw-bold text-dark">{{ currency_symbol }}{{ product.price }}</span>
-                                    <div class="small">
-                                        {% if product.stock > 0 %}
-                                            <span class="text-success fw-medium"><i class="bi bi-check-circle me-1"></i>{{ product.stock }} in stock</span>
-                                        {% else %}
-                                            <span class="text-danger fw-medium">Out of Stock</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                                {% if product.stock > 0 %}
-                                    <form action="/cart/add/{{ product.id }}/" method="post">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn btn-primary btn-sm px-3">
-                                            <i class="bi bi-cart-plus me-1"></i>Add
-                                        </button>
-                                    </form>
-                                {% else %}
-                                    <button class="btn btn-secondary btn-sm" disabled>Sold Out</button>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
+                    {% include "includes/product_card.html" with product=product %}
                 </div>
             {% endfor %}
         </div>
     {% else %}
         <div class="mc-card p-5 text-center">
-            <i class="bi bi-shop-window display-5 text-primary mb-3 d-block"></i>
+            <span class="mc-icon-clay mc-icon-blue mb-3" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                <i class="bi bi-shop-window"></i>
+            </span>
             <h5 class="fw-bold">Marketplace Catalog Ready</h5>
             <p class="text-muted mb-3">Approved sellers can list products and manage inventory from the Seller Hub.</p>
             <a href="{% url 'accounts:register_seller' %}" class="btn btn-primary">Become a Verified Seller</a>
@@ -157,17 +167,27 @@
 <!-- Verified Seller Storefronts -->
 {% if approved_sellers %}
 <section class="mb-4">
-    <h3 class="h4 fw-bold mb-3">Verified Seller Storefronts</h3>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="h4 fw-bold mb-0">Verified Seller Storefronts</h3>
+            <p class="text-muted small mb-0">Shop directly from approved independent merchants</p>
+        </div>
+    </div>
     <div class="row g-4">
         {% for seller in approved_sellers %}
             <div class="col-md-4">
                 <div class="mc-card mc-card-hover p-4 h-100 d-flex flex-column">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <h5 class="fw-bold mb-0">{{ seller.store_name }}</h5>
-                        <span class="badge badge-status-APPROVED"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="mc-icon-clay {% cycle 'mc-icon-navy' 'mc-icon-lavender' 'mc-icon-mint' %} fw-bold">
+                            {{ seller.store_name|slice:":1"|upper }}
+                        </span>
+                        <div class="flex-grow-1">
+                            <h5 class="h6 fw-bold mb-1">{{ seller.store_name }}</h5>
+                            <span class="badge badge-status-APPROVED"><i class="bi bi-patch-check-fill me-1"></i>Verified Store</span>
+                        </div>
                     </div>
-                    <p class="small text-muted flex-grow-1 mb-3">{{ seller.description|default:"Independent verified seller on MultiCart."|truncatewords:20 }}</p>
-                    <a href="/catalog/seller/{{ seller.slug }}/" class="btn btn-outline-primary btn-sm align-self-start">
+                    <p class="small text-secondary flex-grow-1 mb-3">{{ seller.description|default:"Independent verified seller on MultiCart."|truncatewords:20 }}</p>
+                    <a href="{% url 'catalog:seller_storefront' seller.slug %}" class="btn btn-outline-primary btn-sm align-self-start">
                         Visit Storefront &rarr;
                     </a>
                 </div>

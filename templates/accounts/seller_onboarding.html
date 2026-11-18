@@ -3,78 +3,94 @@
 {% block title %}Seller Store Onboarding & Settings — MultiCart{% endblock %}
 
 {% block content %}
-<div class="row g-4">
-    <div class="col-lg-4">
-        <div class="mc-card p-4">
-            <h5 class="fw-bold mb-3">Store Verification Status</h5>
-            <div class="p-3 rounded-3 bg-light border mb-3">
-                <div class="small text-muted mb-1">Current Approval Status</div>
-                <span class="badge badge-status-{{ seller_profile.approval_status }} fs-6 px-3 py-2">
-                    {{ seller_profile.get_approval_status_display }}
-                </span>
-                {% if seller_profile.approved_at %}
-                    <div class="small text-muted mt-2">Approved on {{ seller_profile.approved_at|date:"M d, Y H:i" }}</div>
-                {% endif %}
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" with seller=seller_profile %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Store Verification &amp; Settings</h1>
+                <p class="text-muted small mb-0">Manage your independent storefront identity and check administrator verification.</p>
             </div>
-
-            {% if seller_profile.approval_status == 'PENDING' %}
-                <div class="alert alert-warning small mb-3">
-                    <i class="bi bi-hourglass-split me-1"></i>
-                    <strong>Pending Administrator Approval:</strong> Your store application is under review. You cannot publish active marketplace products or receive orders until an administrator approves your store.
-                </div>
-            {% elif seller_profile.approval_status == 'APPROVED' %}
-                <div class="alert alert-success small mb-3">
-                    <i class="bi bi-patch-check-fill me-1"></i>
-                    <strong>Store Active:</strong> Your storefront is verified and live!
-                </div>
-                <div class="d-grid gap-2">
-                    <a href="{% url 'dashboard:seller_overview' %}" class="btn btn-primary">
-                        <i class="bi bi-speedometer2 me-1"></i>Go to Seller Dashboard
-                    </a>
-                    <a href="/catalog/seller/{{ seller_profile.slug }}/" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-box-arrow-up-right me-1"></i>View Public Storefront
-                    </a>
-                </div>
-            {% else %}
-                <div class="alert alert-danger small mb-3">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                    <strong>Status: {{ seller_profile.get_approval_status_display }}</strong>
-                    {% if seller_profile.rejection_reason %}
-                        <div class="mt-1">Reason: {{ seller_profile.rejection_reason }}</div>
-                    {% endif %}
-                </div>
-            {% endif %}
+            <span class="badge badge-status-{{ seller_profile.approval_status }} fs-6 px-3 py-2">
+                {{ seller_profile.get_approval_status_display }}
+            </span>
         </div>
-    </div>
 
-    <div class="col-lg-8">
-        <div class="mc-card p-4">
-            <h4 class="h5 fw-bold mb-1">Storefront Profile Settings</h4>
-            <p class="text-muted small mb-4">Manage how your independent brand appears to customers across MultiCart.</p>
+        <div class="row g-4">
+            <div class="col-xl-4">
+                <div class="mc-card p-4 h-100">
+                    <h5 class="fw-bold mb-3">Verification Status</h5>
+                    <div class="mc-clay-inset p-3 mb-3">
+                        <div class="small text-muted mb-1">Current Approval Status</div>
+                        <span class="badge badge-status-{{ seller_profile.approval_status }} fs-6 px-3 py-2">
+                            {{ seller_profile.get_approval_status_display }}
+                        </span>
+                        {% if seller_profile.approved_at %}
+                            <div class="small text-muted mt-2">Approved on {{ seller_profile.approved_at|date:"M d, Y H:i" }}</div>
+                        {% endif %}
+                    </div>
 
-            <form method="post" novalidate data-prevent-double-submit>
-                {% csrf_token %}
-                <div class="row g-3">
-                    {% for field in form %}
-                        <div class="{% if field.name in 'phone,gst_number' %}col-md-6{% else %}col-12{% endif %}">
-                            <label class="form-label fw-semibold small">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.help_text %}
-                                <div class="form-text small">{{ field.help_text }}</div>
-                            {% endif %}
-                            {% if field.errors %}
-                                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                    {% if seller_profile.approval_status == 'PENDING' %}
+                        <div class="alert mc-alert alert-warning small mb-3">
+                            <i class="bi bi-hourglass-split me-1"></i>
+                            <strong>Pending Administrator Approval:</strong> Your store application is under review. You cannot publish active marketplace products or receive orders until an administrator approves your store.
+                        </div>
+                    {% elif seller_profile.approval_status == 'APPROVED' %}
+                        <div class="alert mc-alert alert-success small mb-3">
+                            <i class="bi bi-patch-check-fill me-1"></i>
+                            <strong>Store Active:</strong> Your storefront is verified and live!
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'dashboard:seller_overview' %}" class="btn btn-primary">
+                                <i class="bi bi-speedometer2 me-1"></i>Go to Seller Dashboard
+                            </a>
+                            <a href="/catalog/seller/{{ seller_profile.slug }}/" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>View Public Storefront
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert mc-alert alert-danger small mb-3">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            <strong>Status: {{ seller_profile.get_approval_status_display }}</strong>
+                            {% if seller_profile.rejection_reason %}
+                                <div class="mt-1">Reason: {{ seller_profile.rejection_reason }}</div>
                             {% endif %}
                         </div>
-                    {% endfor %}
+                    {% endif %}
                 </div>
+            </div>
 
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-primary px-4 fw-semibold" data-loading-text="Updating store...">
-                        <i class="bi bi-save me-1"></i>Save Store Profile
-                    </button>
+            <div class="col-xl-8">
+                <div class="mc-card p-4 p-md-5 h-100">
+                    <h4 class="h5 fw-bold mb-1">Storefront Profile Settings</h4>
+                    <p class="text-muted small mb-4">Customize how your independent brand appears to customers across MultiCart.</p>
+
+                    <form method="post" novalidate data-prevent-double-submit>
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            {% for field in form %}
+                                <div class="{% if field.name in 'phone,gst_number' %}col-md-6{% else %}col-12{% endif %}">
+                                    <label class="form-label fw-semibold small">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <div class="form-text small">{{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% if field.errors %}
+                                        <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary px-4" data-loading-text="Updating store...">
+                                <i class="bi bi-save me-2"></i>Save Store Profile
+                            </button>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 </div>

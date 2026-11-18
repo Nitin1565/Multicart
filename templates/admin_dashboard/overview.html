@@ -3,176 +3,208 @@
 {% block title %}Platform Admin Dashboard — MultiCart{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="mc-workspace-grid">
+    {% include "includes/admin_sidebar.html" %}
+
     <div>
-        <span class="badge bg-warning text-dark mb-1"><i class="bi bi-shield-lock-fill me-1"></i>Administrator Console</span>
-        <h1 class="h3 fw-bold mb-0">MultiCart Marketplace Governance &amp; Analytics</h1>
-    </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'dashboard:admin_seller_approvals' %}" class="btn btn-primary btn-sm">
-            <i class="bi bi-person-check me-1"></i>Seller Queue ({{ pending_sellers_count }})
-        </a>
-        <a href="{% url 'dashboard:admin_products' %}" class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-box-seam me-1"></i>Products ({{ total_products }})
-        </a>
-        <a href="{% url 'dashboard:admin_categories' %}" class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-tags me-1"></i>Categories
-        </a>
-        <a href="{% url 'dashboard:admin_orders' %}" class="btn btn-outline-dark btn-sm">
-            <i class="bi bi-receipt me-1"></i>Orders &amp; Payments
-        </a>
-        <a href="{% url 'dashboard:admin_settings' %}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-percent me-1"></i>Commission ({{ platform_setting.commission_percent }}%)
-        </a>
-        <a href="/django-admin/" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-sliders me-1"></i>Django Admin
-        </a>
-    </div>
-</div>
-
-<!-- Marketplace Financial & Operational KPIs -->
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-lg-3">
-        <div class="mc-card mc-stat-card p-3">
-            <div class="text-muted small fw-semibold text-uppercase">Marketplace GMV</div>
-            <div class="fs-3 fw-bold text-dark">{{ currency_symbol }}{{ gross_gmv }}</div>
-            <div class="small text-muted">{{ total_parent_orders }} Parent / {{ total_seller_orders }} Sub-Orders</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="mc-card mc-stat-card p-3">
-            <div class="text-muted small fw-semibold text-uppercase">Platform Commission Earned</div>
-            <div class="fs-3 fw-bold text-primary">{{ currency_symbol }}{{ platform_commission_earned }}</div>
-            <div class="small text-muted">Current Rate: {{ platform_setting.commission_percent }}%</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="mc-card mc-stat-card p-3">
-            <div class="text-muted small fw-semibold text-uppercase">Net Seller Payouts</div>
-            <div class="fs-3 fw-bold text-success">{{ currency_symbol }}{{ seller_net_payouts }}</div>
-            <div class="small text-muted">Across {{ approved_sellers_count }} approved sellers</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="mc-card mc-stat-card p-3">
-            <div class="text-muted small fw-semibold text-uppercase">Users &amp; Catalog</div>
-            <div class="fs-3 fw-bold">{{ total_customers }} <span class="fs-6 text-muted fw-normal">Customers</span></div>
-            <div class="small text-warning fw-semibold">{{ pending_sellers_count }} Seller(s) Pending Approval</div>
-        </div>
-    </div>
-</div>
-
-<!-- Chart.js Analytics Row -->
-<div class="row g-4 mb-4">
-    <div class="col-lg-7">
-        <div class="mc-card p-4 h-100">
-            <h5 class="h6 fw-bold mb-3"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Seller GMV vs Platform Commission</h5>
-            <div style="height: 260px;">
-                <canvas id="adminSellerChart"></canvas>
+        <!-- Header -->
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge mb-1" style="background: var(--mc-peach); color: #6B2D16;">
+                    <i class="bi bi-shield-lock-fill me-1"></i>Administrator Governance Console
+                </span>
+                <h1 class="h3 fw-bold mb-0">MultiCart Marketplace Analytics &amp; Control</h1>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'dashboard:admin_seller_approvals' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-person-check me-1"></i>Review Sellers ({{ pending_sellers_count }})
+                </a>
+                <a href="{% url 'dashboard:admin_settings' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-percent me-1"></i>Commission ({{ platform_setting.commission_percent }}%)
+                </a>
             </div>
         </div>
-    </div>
-    <div class="col-lg-5">
-        <div class="mc-card p-4 h-100">
-            <h5 class="h6 fw-bold mb-3"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Parent Order Status Breakdown</h5>
-            <div style="height: 260px;">
-                <canvas id="adminOrderStatusChart"></canvas>
+
+        <!-- 8 Marketplace KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-stat-card p-3 h-100">
+                    <div class="text-muted small fw-bold text-uppercase">Marketplace GMV</div>
+                    <div class="fs-3 fw-bold mt-1">{{ currency_symbol }}{{ gross_gmv }}</div>
+                    <div class="small text-muted">Non-cancelled order volume</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-clay-pastel-blue p-3 h-100">
+                    <div class="text-muted small fw-bold text-uppercase">Platform Commission</div>
+                    <div class="fs-3 fw-bold mt-1" style="color: var(--mc-navy);">{{ currency_symbol }}{{ platform_commission_earned }}</div>
+                    <div class="small text-muted">Rate: {{ platform_setting.commission_percent }}%</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-clay-pastel-mint p-3 h-100">
+                    <div class="text-muted small fw-bold text-uppercase">Seller Net Earnings</div>
+                    <div class="fs-3 fw-bold mt-1" style="color: #134E3A;">{{ currency_symbol }}{{ seller_net_payouts }}</div>
+                    <div class="small" style="color: #156245;">Net payouts owed to sellers</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-stat-card p-3 h-100">
+                    <div class="text-muted small fw-bold text-uppercase">Total Customers</div>
+                    <div class="fs-3 fw-bold mt-1">{{ total_customers }}</div>
+                    <div class="small text-muted">Registered shopper accounts</div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-stat-card p-3 h-100">
+                    <div class="text-muted small fw-bold text-uppercase">Approved Sellers</div>
+                    <div class="fs-3 fw-bold mt-1" style="color: #156245;">{{ approved_sellers_count }} <span class="fs-6 text-muted fw-normal">/ {{ total_sellers }}</span></div>
+                    <div class="small text-muted">Active storefront partners</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-clay-pastel-peach p-3 h-100">
+                    <div class="text-muted small fw-bold text-uppercase">Pending Sellers</div>
+                    <div class="fs-3 fw-bold mt-1" style="color: #6B2D16;">{{ pending_sellers_count }}</div>
+                    <a href="{% url 'dashboard:admin_seller_approvals' %}" class="small fw-semibold text-decoration-none">Review queue &rarr;</a>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-stat-card p-3 h-100">
+                    <div class="text-muted small fw-bold text-uppercase">Total Parent Orders</div>
+                    <div class="fs-3 fw-bold mt-1">{{ total_parent_orders }}</div>
+                    <div class="small text-muted">Unified customer checkouts</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-stat-card p-3 h-100">
+                    <div class="text-muted small fw-bold text-uppercase">Total Seller Orders</div>
+                    <div class="fs-3 fw-bold mt-1">{{ total_seller_orders }}</div>
+                    <div class="small text-muted">{{ active_products_count }}/{{ total_products }} active products</div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Pending Seller Applications -->
-<div class="mc-card p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Pending Seller Applications ({{ pending_sellers_count }})</h5>
-        <a href="{% url 'dashboard:admin_seller_approvals' %}" class="btn btn-sm btn-outline-primary">All Seller Profiles</a>
-    </div>
-    {% if pending_sellers %}
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Store Name</th>
-                        <th>Owner</th>
-                        <th>Email / Phone</th>
-                        <th>Submitted</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for seller in pending_sellers %}
-                        <tr>
-                            <td class="fw-bold">{{ seller.store_name }}</td>
-                            <td>{{ seller.user.full_name }} (@{{ seller.user.username }})</td>
-                            <td class="small">{{ seller.user.email }}<br>{{ seller.phone }}</td>
-                            <td class="small text-muted">{{ seller.created_at|date:"M d, Y" }}</td>
-                            <td class="text-end">
-                                <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="approve">
-                                    <input type="hidden" name="next" value="{% url 'dashboard:admin_overview' %}">
-                                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
-                                </form>
-                                <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="reject">
-                                    <input type="hidden" name="next" value="{% url 'dashboard:admin_overview' %}">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <!-- Chart.js Analytics Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-7">
+                <div class="mc-card p-4 h-100">
+                    <h5 class="h6 fw-bold mb-3"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Seller GMV vs Platform Commission</h5>
+                    <div style="height: 260px;">
+                        <canvas id="adminSellerChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-5">
+                <div class="mc-card p-4 h-100">
+                    <h5 class="h6 fw-bold mb-3"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Parent Order Status Breakdown</h5>
+                    <div style="height: 260px;">
+                        <canvas id="adminOrderStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
         </div>
-    {% else %}
-        <p class="text-muted small mb-0">No pending seller applications right now.</p>
-    {% endif %}
-</div>
 
-<!-- Recent Multi-Vendor Parent Orders -->
-<div class="mc-card p-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Recent Multi-Vendor Parent Orders</h5>
-        <a href="{% url 'dashboard:admin_orders' %}" class="btn btn-sm btn-outline-primary">Monitor All Orders</a>
-    </div>
-    {% if recent_orders %}
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Parent Order #</th>
-                        <th>Customer</th>
-                        <th>Split Seller Orders</th>
-                        <th>Grand Total</th>
-                        <th>Payment</th>
-                        <th>Parent Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for ord in recent_orders %}
-                        <tr>
-                            <td class="fw-bold">{{ ord.order_number }}</td>
-                            <td class="small">{{ ord.customer.full_name }} (@{{ ord.customer.username }})</td>
-                            <td>
-                                {% for so in ord.seller_orders.all %}
-                                    <span class="badge bg-light text-dark border me-1">
-                                        {{ so.seller.store_name }}: {{ currency_symbol }}{{ so.subtotal }} ({{ so.status }})
-                                    </span>
-                                {% endfor %}
-                            </td>
-                            <td class="fw-bold text-primary">{{ currency_symbol }}{{ ord.grand_total }}</td>
-                            <td><span class="badge badge-status-{{ ord.payment_status }}">{{ ord.get_payment_status_display }}</span></td>
-                            <td><span class="badge badge-status-{{ ord.order_status }}">{{ ord.get_order_status_display }}</span></td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <!-- Pending Seller Applications -->
+        <div class="mc-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Pending Seller Applications ({{ pending_sellers_count }})</h5>
+                <a href="{% url 'dashboard:admin_seller_approvals' %}" class="btn btn-sm btn-outline-primary">All Seller Profiles</a>
+            </div>
+            {% if pending_sellers %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Store Name</th>
+                                <th>Owner</th>
+                                <th>Email / Phone</th>
+                                <th>Submitted</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for seller in pending_sellers %}
+                                <tr>
+                                    <td class="fw-bold">{{ seller.store_name }}</td>
+                                    <td>{{ seller.user.full_name }} (@{{ seller.user.username }})</td>
+                                    <td class="small">{{ seller.user.email }}<br>{{ seller.phone }}</td>
+                                    <td class="small text-muted">{{ seller.created_at|date:"M d, Y" }}</td>
+                                    <td class="text-end text-nowrap">
+                                        <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="approve">
+                                            <input type="hidden" name="next" value="{% url 'dashboard:admin_overview' %}">
+                                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                        </form>
+                                        <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="reject">
+                                            <input type="hidden" name="next" value="{% url 'dashboard:admin_overview' %}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="mc-clay-inset p-4 text-center text-muted small">
+                    No pending seller applications right now.
+                </div>
+            {% endif %}
         </div>
-    {% else %}
-        <p class="text-muted small mb-0">No marketplace orders have been placed yet.</p>
-    {% endif %}
+
+        <!-- Recent Multi-Vendor Parent Orders -->
+        <div class="mc-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Multi-Vendor Parent Orders</h5>
+                <a href="{% url 'dashboard:admin_orders' %}" class="btn btn-sm btn-outline-primary">Monitor All Orders</a>
+            </div>
+            {% if recent_orders %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Parent Order #</th>
+                                <th>Customer</th>
+                                <th>Split Seller Orders</th>
+                                <th>Grand Total</th>
+                                <th>Payment</th>
+                                <th>Parent Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ord in recent_orders %}
+                                <tr>
+                                    <td class="fw-bold">{{ ord.order_number }}</td>
+                                    <td class="small">{{ ord.customer.full_name }} (@{{ ord.customer.username }})</td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for so in ord.seller_orders.all %}
+                                                <span class="badge bg-light text-dark border">
+                                                    {{ so.seller.store_name }}: {{ currency_symbol }}{{ so.subtotal }} ({{ so.status }})
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold">{{ currency_symbol }}{{ ord.grand_total }}</td>
+                                    <td><span class="badge badge-status-{{ ord.payment_status }}">{{ ord.get_payment_status_display }}</span></td>
+                                    <td><span class="badge badge-status-{{ ord.order_status }}">{{ ord.get_order_status_display }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="mc-clay-inset p-4 text-center text-muted small">
+                    No marketplace orders have been placed yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}
 
@@ -190,14 +222,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     {
                         label: "Seller GMV (INR)",
                         data: {{ chart_seller_gmv|safe }},
-                        backgroundColor: "#2563eb",
-                        borderRadius: 6
+                        backgroundColor: "#24324A",
+                        borderRadius: 8
                     },
                     {
                         label: "Platform Commission (INR)",
                         data: {{ chart_seller_comm|safe }},
-                        backgroundColor: "#f59e0b",
-                        borderRadius: 6
+                        backgroundColor: "#7299E8",
+                        borderRadius: 8
                     }
                 ]
             },
@@ -217,7 +249,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 labels: {{ chart_order_labels|safe }},
                 datasets: [{
                     data: {{ chart_order_values|safe }},
-                    backgroundColor: ["#f59e0b", "#2563eb", "#0ea5e9", "#10b981", "#ef4444"]
+                    backgroundColor: ["#F2C8B5", "#D9E6FA", "#C8B9F0", "#B8DEC9", "#F6D2D2"]
                 }]
             },
             options: {

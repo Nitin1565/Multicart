@@ -1,0 +1,50 @@
+<aside class="mc-sidebar">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="mc-icon-clay mc-icon-navy" style="width: 40px; height: 40px; font-size: 1.05rem;">
+                <i class="bi bi-shield-lock-fill"></i>
+            </span>
+            <div>
+                <div class="fw-bold small text-dark">Admin Console</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Marketplace Governance</div>
+            </div>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#adminSidebarCollapse" aria-expanded="false" aria-label="Toggle admin navigation">
+            <i class="bi bi-list"></i>
+        </button>
+    </div>
+
+    <div class="collapse d-lg-block" id="adminSidebarCollapse">
+        <nav class="mc-sidebar-nav" aria-label="Admin Console Navigation">
+            <a href="{% url 'dashboard:admin_overview' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_overview' %}" data-match-exact="true">
+                <i class="bi bi-grid-1x2"></i><span>Overview &amp; Analytics</span>
+            </a>
+            <a href="{% url 'dashboard:admin_seller_approvals' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_seller_approvals' %}">
+                <i class="bi bi-person-check"></i><span>Seller Approvals</span>
+            </a>
+            <a href="{% url 'dashboard:admin_products' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_products' %}">
+                <i class="bi bi-box-seam"></i><span>Product Moderation</span>
+            </a>
+            <a href="{% url 'dashboard:admin_categories' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_categories' %}">
+                <i class="bi bi-tags"></i><span>Categories</span>
+            </a>
+            <a href="{% url 'dashboard:admin_orders' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_orders' %}">
+                <i class="bi bi-receipt-cutoff"></i><span>Orders &amp; Payments</span>
+            </a>
+            <a href="{% url 'dashboard:admin_settings' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_settings' %}">
+                <i class="bi bi-percent"></i><span>Commission Settings</span>
+            </a>
+            <a href="/django-admin/" class="mc-sidebar-link">
+                <i class="bi bi-sliders"></i><span>Django Admin</span>
+            </a>
+        </nav>
+
+        <hr class="my-3 opacity-10">
+        <form action="{% url 'accounts:logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start px-3">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+            </button>
+        </form>
+    </div>
+</aside>

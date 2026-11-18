@@ -3,43 +3,43 @@
 {% block title %}Razorpay Payment (UPI / QR / Cards) — {{ order.order_number }} | MultiCart{% endblock %}
 
 {% block content %}
-<div class="row g-4 justify-content-center py-3">
+<div class="row g-4 justify-content-center py-2">
     <!-- Left Column: Payment Methods (QR, UPI ID, Razorpay Modal) -->
     <div class="col-lg-7">
         <div class="mc-card overflow-hidden">
-            <div class="p-4 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="p-4 p-md-5 text-white" style="background: linear-gradient(135deg, var(--mc-navy) 0%, var(--mc-deep-navy) 100%);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div>
-                        <span class="badge bg-info text-dark mb-2">
+                        <span class="badge mb-2" style="background: var(--mc-pale-blue); color: var(--mc-deep-navy);">
                             <i class="bi bi-shield-lock-fill me-1"></i>Razorpay Secure Checkout
                         </span>
-                        <h1 class="h4 fw-bold mb-1">Complete Online Payment</h1>
+                        <h1 class="h4 fw-bold text-white mb-1">Complete Online Payment</h1>
                         <div class="small opacity-75">
                             Order <strong>{{ order.order_number }}</strong> &bull; Ref: <span class="font-monospace">{{ payment.provider_order_id }}</span>
                         </div>
                     </div>
-                    <div class="text-end">
+                    <div class="text-md-end">
                         <div class="small opacity-75">Payable Total</div>
                         <div class="fs-2 fw-bold">{{ currency_symbol }}{{ order.grand_total }}</div>
                     </div>
                 </div>
             </div>
 
-            <div class="p-4">
+            <div class="p-4 p-md-5">
                 <!-- Payment Channel Tabs -->
-                <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" id="rzpPayTabs" role="tablist">
+                <ul class="nav nav-pills nav-fill mc-clay-pills mb-4" id="rzpPayTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active fw-semibold small" id="tab-qr-btn" data-bs-toggle="pill" data-bs-target="#tab-qr" type="button" role="tab">
+                        <button class="nav-link active small" id="tab-qr-btn" data-bs-toggle="pill" data-bs-target="#tab-qr" type="button" role="tab">
                             <i class="bi bi-qr-code-scan me-1"></i>Scan UPI QR
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-semibold small" id="tab-upi-btn" data-bs-toggle="pill" data-bs-target="#tab-upi" type="button" role="tab">
+                        <button class="nav-link small" id="tab-upi-btn" data-bs-toggle="pill" data-bs-target="#tab-upi" type="button" role="tab">
                             <i class="bi bi-at me-1"></i>Pay via UPI ID
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-semibold small" id="tab-modal-btn" data-bs-toggle="pill" data-bs-target="#tab-modal" type="button" role="tab">
+                        <button class="nav-link small" id="tab-modal-btn" data-bs-toggle="pill" data-bs-target="#tab-modal" type="button" role="tab">
                             <i class="bi bi-credit-card-2-front me-1"></i>Razorpay Gateway
                         </button>
                     </li>
@@ -48,22 +48,22 @@
                 <div class="tab-content" id="rzpPayTabsContent">
                     <!-- Tab 1: Scannable UPI QR Code -->
                     <div class="tab-pane fade show active" id="tab-qr" role="tabpanel">
-                        <div class="text-center border rounded-4 p-4 bg-light mb-3">
-                            <div class="small fw-semibold text-uppercase text-muted mb-2">
+                        <div class="mc-clay-inset text-center p-4 mb-4">
+                            <div class="small fw-bold text-uppercase text-muted mb-2">
                                 Scan with any UPI App
                             </div>
-                            <div class="d-inline-block bg-white p-3 rounded-3 shadow-sm border mb-3">
+                            <div class="d-inline-block bg-white p-3 rounded-4 shadow-sm border mb-3">
                                 <img src="{{ upi_qr_data.qr_data_uri }}" alt="UPI Payment QR Code for {{ order.order_number }}" style="width: 220px; height: 220px;">
                             </div>
-                            <div class="fw-bold fs-5 text-dark mb-1">{{ currency_symbol }}{{ upi_qr_data.amount_display }}</div>
-                            <div class="small text-muted mb-2">
+                            <div class="fw-bold fs-4 mb-1" style="color: var(--mc-navy);">{{ currency_symbol }}{{ upi_qr_data.amount_display }}</div>
+                            <div class="small text-muted mb-3">
                                 Merchant UPI ID: <code class="fw-bold text-primary">{{ upi_qr_data.merchant_upi_id }}</code>
                             </div>
                             <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-                                <span class="badge bg-white text-dark border px-2 py-1">Google Pay</span>
-                                <span class="badge bg-white text-dark border px-2 py-1">PhonePe</span>
-                                <span class="badge bg-white text-dark border px-2 py-1">Paytm</span>
-                                <span class="badge bg-white text-dark border px-2 py-1">BHIM UPI</span>
+                                <span class="badge bg-white text-dark border px-3 py-2 shadow-sm">Google Pay</span>
+                                <span class="badge bg-white text-dark border px-3 py-2 shadow-sm">PhonePe</span>
+                                <span class="badge bg-white text-dark border px-3 py-2 shadow-sm">Paytm</span>
+                                <span class="badge bg-white text-dark border px-3 py-2 shadow-sm">BHIM UPI</span>
                             </div>
                             <a href="{{ upi_qr_data.upi_uri }}" class="btn btn-outline-primary btn-sm">
                                 <i class="bi bi-phone me-1"></i>Open Installed UPI App
@@ -77,7 +77,7 @@
                                 <label class="form-label small fw-semibold">UTR / UPI Transaction Reference (Optional in Test Mode)</label>
                                 <input type="text" name="utr_number" class="form-control" maxlength="30" placeholder="e.g. 432198765432 (12-digit UTR)">
                             </div>
-                            <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold" data-loading-text="Verifying QR Payment...">
+                            <button type="submit" class="btn btn-success btn-lg w-100" data-loading-text="Verifying QR Payment...">
                                 <i class="bi bi-check2-circle me-2"></i>I Have Paid via UPI QR — Verify &amp; Confirm ({{ currency_symbol }}{{ order.grand_total }})
                             </button>
                         </form>
@@ -92,24 +92,24 @@
                             <div class="mb-3">
                                 <label for="upiIdInput" class="form-label fw-semibold">Enter Your UPI ID / VPA</label>
                                 <div class="input-group input-group-lg">
-                                    <span class="input-group-text bg-light"><i class="bi bi-upi text-primary fw-bold">UPI</i></span>
+                                    <span class="input-group-text"><span class="text-primary fw-bold">UPI</span></span>
                                     <input type="text" id="upiIdInput" name="upi_id" class="form-control" placeholder="yourname@okicici" required>
                                 </div>
-                                <div class="form-text small">
+                                <div class="form-text small mt-2">
                                     Supported handles: <code>@okicici</code>, <code>@oksbi</code>, <code>@okhdfcbank</code>, <code>@ybl</code>, <code>@paytm</code>, <code>@upi</code>
                                 </div>
                             </div>
 
                             <div class="d-flex flex-wrap gap-2 mb-4">
-                                <button type="button" class="btn btn-outline-secondary btn-sm upi-handle-btn" data-handle="@okicici">@okicici</button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm upi-handle-btn" data-handle="@oksbi">@oksbi</button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm upi-handle-btn" data-handle="@okhdfcbank">@okhdfcbank</button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm upi-handle-btn" data-handle="@ybl">@ybl</button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm upi-handle-btn" data-handle="@paytm">@paytm</button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm upi-handle-btn" data-handle="@upi">@upi</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm upi-handle-btn" data-handle="@okicici">@okicici</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm upi-handle-btn" data-handle="@oksbi">@oksbi</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm upi-handle-btn" data-handle="@okhdfcbank">@okhdfcbank</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm upi-handle-btn" data-handle="@ybl">@ybl</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm upi-handle-btn" data-handle="@paytm">@paytm</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm upi-handle-btn" data-handle="@upi">@upi</button>
                             </div>
 
-                            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold" data-loading-text="Verifying UPI ID...">
+                            <button type="submit" class="btn btn-primary btn-lg w-100" data-loading-text="Verifying UPI ID...">
                                 <i class="bi bi-shield-check me-2"></i>Verify UPI ID &amp; Pay {{ currency_symbol }}{{ order.grand_total }}
                             </button>
                         </form>
@@ -118,12 +118,12 @@
                     <!-- Tab 3: Official Razorpay Checkout Modal (Cards, NetBanking, UPI via API Keys) -->
                     <div class="tab-pane fade" id="tab-modal" role="tabpanel">
                         {% if live_razorpay_ready %}
-                            <div class="p-4 rounded-3 bg-light border text-center mb-3">
+                            <div class="mc-clay-inset p-4 text-center mb-3">
                                 <h6 class="fw-bold mb-2">Launch Official Razorpay Checkout Popup</h6>
                                 <p class="small text-muted mb-3">
                                     Supports Razorpay UPI Intent, Dynamic QR, Credit/Debit Cards, and NetBanking via your Razorpay Test API keys.
                                 </p>
-                                <button id="rzp-button1" class="btn btn-primary btn-lg w-100 fw-semibold">
+                                <button id="rzp-button1" class="btn btn-primary btn-lg w-100">
                                     <i class="bi bi-lightning-charge-fill me-1"></i>Open Razorpay Gateway ({{ currency_symbol }}{{ order.grand_total }})
                                 </button>
                             </div>
@@ -161,7 +161,7 @@
                                 };
                             </script>
                         {% else %}
-                            <div class="alert alert-info small mb-3">
+                            <div class="alert mc-alert alert-info small mb-3">
                                 <div class="fw-bold mb-1"><i class="bi bi-info-circle-fill me-1"></i>Using Local Test Mode UPI &amp; QR</div>
                                 To also open the external Razorpay hosted popup for Cards &amp; NetBanking, add your Razorpay Test API keys (<code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code>) to your <code>.env</code> file and restart the server. Meanwhile, the <strong>Scan UPI QR</strong> and <strong>Pay via UPI ID</strong> tabs work end-to-end with server-side HMAC-SHA256 verification.
                             </div>
@@ -169,7 +169,7 @@
                     </div>
                 </div>
 
-                <hr class="my-4">
+                <hr class="my-4 opacity-10">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <a href="{% url 'orders:customer_order_detail' order.order_number %}" class="btn btn-outline-secondary btn-sm">
                         &larr; View Order Details
@@ -193,19 +193,21 @@
             <p class="small text-muted mb-3">
                 Single payment covers all <strong>{{ order.seller_orders.count }} independent seller sub-order(s)</strong>:
             </p>
-            {% for so in order.seller_orders.all %}
-                <div class="border rounded-3 p-3 mb-2 bg-light small">
-                    <div class="d-flex justify-content-between fw-bold">
-                        <span>{{ so.seller.store_name }}</span>
-                        <span>{{ currency_symbol }}{{ so.subtotal }}</span>
+            <div class="d-grid gap-2 mb-3">
+                {% for so in order.seller_orders.all %}
+                    <div class="mc-clay-inset p-3 small">
+                        <div class="d-flex justify-content-between fw-bold">
+                            <span>{{ so.seller.store_name }}</span>
+                            <span>{{ currency_symbol }}{{ so.subtotal }}</span>
+                        </div>
+                        <div class="text-muted">{{ so.seller_order_number }} &bull; {{ so.items.count }} item(s)</div>
                     </div>
-                    <div class="text-muted">{{ so.seller_order_number }} &bull; {{ so.items.count }} item(s)</div>
-                </div>
-            {% endfor %}
-            <hr>
+                {% endfor %}
+            </div>
+            <hr class="opacity-10">
             <div class="d-flex justify-content-between align-items-center">
                 <span class="fw-bold">Total Payable</span>
-                <span class="fs-5 fw-bold text-primary">{{ currency_symbol }}{{ order.grand_total }}</span>
+                <span class="fs-4 fw-bold" style="color: var(--mc-navy);">{{ currency_symbol }}{{ order.grand_total }}</span>
             </div>
         </div>
     </div>

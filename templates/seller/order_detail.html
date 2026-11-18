@@ -3,152 +3,160 @@
 {% block title %}Manage Sub-Order {{ seller_order.seller_order_number }} — {{ seller.store_name }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
     <div>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb small mb-1">
-                <li class="breadcrumb-item"><a href="{% url 'dashboard:seller_overview' %}">Seller Hub</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'orders:seller_order_list' %}">Seller Orders</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ seller_order.seller_order_number }}</li>
-            </ol>
-        </nav>
-        <h1 class="h3 fw-bold mb-0">Fulfillment: {{ seller_order.seller_order_number }}</h1>
-        <p class="text-muted small mb-0">Parent Order Ref: {{ seller_order.order.order_number }} &bull; Placed {{ seller_order.created_at|date:"M d, Y H:i" }}</p>
-    </div>
-    <span class="badge badge-status-{{ seller_order.status }} fs-5 px-3 py-2">
-        {{ seller_order.get_status_display }}
-    </span>
-</div>
-
-<div class="row g-4">
-    <!-- Left Column: Items & Shipping Destination -->
-    <div class="col-lg-8">
-        <div class="mc-card p-4 mb-4">
-            <h5 class="fw-bold mb-3">Items to Fulfill ({{ seller.store_name }})</h5>
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Product Snapshot</th>
-                            <th>SKU</th>
-                            <th class="text-center">Qty</th>
-                            <th class="text-end">Unit Price</th>
-                            <th class="text-end">Line Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in seller_order.items.all %}
-                            <tr>
-                                <td class="fw-semibold">{{ item.product_name_snapshot }}</td>
-                                <td class="small text-muted">{{ item.product_sku_snapshot }}</td>
-                                <td class="text-center fw-bold">{{ item.quantity }}</td>
-                                <td class="text-end">{{ currency_symbol }}{{ item.unit_price }}</td>
-                                <td class="text-end fw-bold">{{ currency_symbol }}{{ item.line_total }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small mb-1">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard:seller_overview' %}">Seller Hub</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'orders:seller_order_list' %}">Seller Orders</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ seller_order.seller_order_number }}</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 fw-bold mb-0">Fulfillment: {{ seller_order.seller_order_number }}</h1>
+                <p class="text-muted small mb-0">Parent Order Ref: {{ seller_order.order.order_number }} &bull; Placed {{ seller_order.created_at|date:"M d, Y H:i" }}</p>
             </div>
+            <span class="badge badge-status-{{ seller_order.status }} fs-5 px-3 py-2">
+                {{ seller_order.get_status_display }}
+            </span>
         </div>
 
-        <div class="mc-card p-4 mb-4">
-            <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-primary me-1"></i>Customer Delivery Address</h5>
-            <div class="fw-bold">{{ seller_order.order.shipping_full_name }}</div>
-            <div class="small text-muted mb-1">Phone: {{ seller_order.order.shipping_phone }} &bull; Email: {{ seller_order.order.shipping_email }}</div>
-            <div class="small">{{ seller_order.order.formatted_shipping_address }}</div>
-            {% if seller_order.order.order_notes %}
-                <div class="mt-2 p-2 rounded bg-light small">
-                    <strong>Customer Notes:</strong> {{ seller_order.order.order_notes }}
-                </div>
-            {% endif %}
-        </div>
-
-        <!-- Shipment & Tracking Form -->
-        <div class="mc-card p-4">
-            <h5 class="fw-bold mb-3"><i class="bi bi-truck text-primary me-2"></i>Shipment &amp; Carrier Tracking</h5>
-            <form action="{% url 'shipping:update_shipment_tracking' seller_order.id %}" method="post" class="row g-3">
-                {% csrf_token %}
-                <div class="col-md-6">
-                    <label class="form-label small fw-semibold">Courier / Carrier Name</label>
-                    <input type="text" name="carrier_name" value="{{ seller_order.shipment.carrier_name|default:'' }}" class="form-control" placeholder="e.g. BlueDart, Delhivery, India Post">
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label small fw-semibold">Tracking Number / AWB</label>
-                    <input type="text" name="tracking_number" value="{{ seller_order.shipment.tracking_number|default:'' }}" class="form-control" placeholder="e.g. BD9988776655IN">
-                </div>
-                <div class="col-12">
-                    <label class="form-label small fw-semibold">Shipment Notes</label>
-                    <input type="text" name="notes" value="{{ seller_order.shipment.notes|default:'' }}" class="form-control" placeholder="Dispatched from warehouse...">
-                </div>
-                <div class="col-12">
-                    <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold">
-                        <i class="bi bi-save me-1"></i>Save Tracking Details
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Right Column: Workflow Actions & Commission Breakdown -->
-    <div class="col-lg-4">
-        <div class="mc-card p-4 mb-4">
-            <h5 class="fw-bold mb-3">Fulfillment Status Workflow</h5>
-
-            {% if allowed_transitions %}
-                <form action="{% url 'orders:seller_order_status_update' seller_order.id %}" method="post" data-prevent-double-submit>
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Select Next Status</label>
-                        <select name="new_status" class="form-select" required>
-                            {% for next_state in allowed_transitions %}
-                                <option value="{{ next_state }}">{{ next_state }}</option>
-                            {% endfor %}
-                        </select>
+        <div class="row g-4">
+            <!-- Left Column: Items & Shipping Destination -->
+            <div class="col-xl-8">
+                <div class="mc-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Items to Fulfill ({{ seller.store_name }})</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product Snapshot</th>
+                                    <th>SKU</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Unit Price</th>
+                                    <th class="text-end">Line Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in seller_order.items.all %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ item.product_name_snapshot }}</td>
+                                        <td class="small text-muted">{{ item.product_sku_snapshot }}</td>
+                                        <td class="text-center fw-bold">{{ item.quantity }}</td>
+                                        <td class="text-end">{{ currency_symbol }}{{ item.unit_price }}</td>
+                                        <td class="text-end fw-bold">{{ currency_symbol }}{{ item.line_total }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Carrier Name (If Shipping)</label>
-                        <input type="text" name="carrier_name" value="{{ seller_order.shipment.carrier_name|default:'' }}" class="form-control form-control-sm" placeholder="e.g. Delhivery">
+                <div class="mc-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-primary me-1"></i>Customer Delivery Address</h5>
+                    <div class="mc-clay-inset p-3">
+                        <div class="fw-bold">{{ seller_order.order.shipping_full_name }}</div>
+                        <div class="small text-muted mb-1">Phone: {{ seller_order.order.shipping_phone }} &bull; Email: {{ seller_order.order.shipping_email }}</div>
+                        <div class="small text-secondary">{{ seller_order.order.formatted_shipping_address }}</div>
+                        {% if seller_order.order.order_notes %}
+                            <div class="mt-2 pt-2 border-top border-dark border-opacity-10 small">
+                                <strong>Customer Notes:</strong> {{ seller_order.order.order_notes }}
+                            </div>
+                        {% endif %}
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Tracking Number (Required for SHIPPED)</label>
-                        <input type="text" name="tracking_number" value="{{ seller_order.shipment.tracking_number|default:'' }}" class="form-control form-control-sm" placeholder="Enter tracking ID">
-                    </div>
+                <!-- Shipment & Tracking Form -->
+                <div class="mc-card p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-truck text-primary me-2"></i>Shipment &amp; Carrier Tracking</h5>
+                    <form action="{% url 'shipping:update_shipment_tracking' seller_order.id %}" method="post" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Courier / Carrier Name</label>
+                            <input type="text" name="carrier_name" value="{{ seller_order.shipment.carrier_name|default:'' }}" class="form-control" placeholder="e.g. BlueDart, Delhivery, India Post">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Tracking Number / AWB</label>
+                            <input type="text" name="tracking_number" value="{{ seller_order.shipment.tracking_number|default:'' }}" class="form-control" placeholder="e.g. BD9988776655IN">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Shipment Notes</label>
+                            <input type="text" name="notes" value="{{ seller_order.shipment.notes|default:'' }}" class="form-control" placeholder="Dispatched from warehouse...">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-save me-1"></i>Save Tracking Details
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Reason (If Rejecting / Cancelling)</label>
-                        <input type="text" name="reason" class="form-control form-control-sm" placeholder="Optional reason">
-                    </div>
+            <!-- Right Column: Workflow Actions & Commission Breakdown -->
+            <div class="col-xl-4">
+                <div class="mc-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Fulfillment Status Workflow</h5>
 
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold" data-loading-text="Updating status...">
-                        <i class="bi bi-arrow-repeat me-1"></i>Update Order Status
-                    </button>
-                </form>
-            {% else %}
-                <div class="alert alert-secondary small mb-0">
-                    This sub-order has reached a terminal status (<strong>{{ seller_order.get_status_display }}</strong>) and cannot be transitioned further.
-                    {% if seller_order.is_restocked %}
-                        <div class="mt-1 text-success fw-semibold"><i class="bi bi-check-circle me-1"></i>Inventory restored to catalog.</div>
+                    {% if allowed_transitions %}
+                        <form action="{% url 'orders:seller_order_status_update' seller_order.id %}" method="post" data-prevent-double-submit>
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Select Next Status</label>
+                                <select name="new_status" class="form-select" required>
+                                    {% for next_state in allowed_transitions %}
+                                        <option value="{{ next_state }}">{{ next_state }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Carrier Name (If Shipping)</label>
+                                <input type="text" name="carrier_name" value="{{ seller_order.shipment.carrier_name|default:'' }}" class="form-control form-control-sm" placeholder="e.g. Delhivery">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Tracking Number (Required for SHIPPED)</label>
+                                <input type="text" name="tracking_number" value="{{ seller_order.shipment.tracking_number|default:'' }}" class="form-control form-control-sm" placeholder="Enter tracking ID">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Reason (If Rejecting / Cancelling)</label>
+                                <input type="text" name="reason" class="form-control form-control-sm" placeholder="Optional reason">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100" data-loading-text="Updating status...">
+                                <i class="bi bi-arrow-repeat me-1"></i>Update Order Status
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="alert mc-alert alert-secondary small mb-0">
+                            This sub-order has reached a terminal status (<strong>{{ seller_order.get_status_display }}</strong>) and cannot be transitioned further.
+                            {% if seller_order.is_restocked %}
+                                <div class="mt-1 text-success fw-semibold"><i class="bi bi-check-circle me-1"></i>Inventory restored to catalog.</div>
+                            {% endif %}
+                        </div>
                     {% endif %}
                 </div>
-            {% endif %}
-        </div>
 
-        <div class="mc-card p-4">
-            <h5 class="fw-bold mb-3">Commission &amp; Earnings</h5>
-            <div class="d-flex justify-content-between small mb-2">
-                <span class="text-muted">Seller Order Subtotal</span>
-                <span class="fw-semibold">{{ currency_symbol }}{{ seller_order.subtotal }}</span>
-            </div>
-            <div class="d-flex justify-content-between small mb-2">
-                <span class="text-muted">Platform Commission ({{ seller_order.commission_rate }}%)</span>
-                <span class="text-danger fw-semibold">-{{ currency_symbol }}{{ seller_order.commission_amount }}</span>
-            </div>
-            <hr>
-            <div class="d-flex justify-content-between align-items-center">
-                <span class="fw-bold">Net Seller Earnings</span>
-                <span class="fs-5 fw-bold text-success">{{ currency_symbol }}{{ seller_order.seller_net_amount }}</span>
+                <div class="mc-card mc-clay-pastel-mint p-4">
+                    <h5 class="fw-bold mb-3">Commission &amp; Earnings</h5>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-secondary">Seller Order Subtotal</span>
+                        <span class="fw-semibold">{{ currency_symbol }}{{ seller_order.subtotal }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-secondary">Platform Commission ({{ seller_order.commission_rate }}%)</span>
+                        <span class="text-danger fw-semibold">-{{ currency_symbol }}{{ seller_order.commission_amount }}</span>
+                    </div>
+                    <hr class="opacity-10">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Net Seller Earnings</span>
+                        <span class="fs-4 fw-bold" style="color: #134E3A;">{{ currency_symbol }}{{ seller_order.seller_net_amount }}</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
