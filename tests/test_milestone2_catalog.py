@@ -225,3 +225,10 @@ class Milestone2CatalogTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(Review.objects.filter(product=self.product_a).count(), 1)
         self.assertEqual(self.product_a.average_rating, 5.0)
+
+    def test_seller_product_list_route_resolves_and_shows_only_own_products(self):
+        self.client.force_login(self.user_seller_a)
+        resp = self.client.get("/catalog/seller/products/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Mechanical Gaming Keyboard")
+        self.assertNotContains(resp, "Studio Wireless Headphones")

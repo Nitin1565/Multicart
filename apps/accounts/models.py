@@ -160,6 +160,8 @@ class SellerProfile(TimeStampedModel):
     def save(self, *args, **kwargs):
         if not self.slug:
             base_slug = slugify(self.store_name) or f"seller-{self.user_id}"
+            if base_slug in {"products", "gallery"}:
+                base_slug = f"store-{base_slug}"
             slug = base_slug
             counter = 1
             while SellerProfile.objects.filter(slug=slug).exclude(pk=self.pk).exists():
