@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Review Moderation — MultiCart Admin{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/admin_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Customer Review Moderation Queue</h1>
+                <p class="text-muted small mb-0">Inspect reported or public reviews and toggle marketplace visibility.</p>
+            </div>
+            <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
+        </div>
+
+        <div class="mc-card p-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Customer</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Flags</th>
+                            <th class="text-end">Moderation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in reviews %}
+                            <tr>
+                                <td class="small fw-semibold">
+                                    <a href="{% url 'catalog:product_detail' r.product.slug %}" class="text-dark text-decoration-none">{{ r.product.name }}</a>
+                                </td>
+                                <td class="small">
+                                    <div>{{ r.customer.full_name }}</div>
+                                    {% if r.is_verified_purchase %}
+                                        <span class="badge badge-status-APPROVED">Verified</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">{{ r.rating }} / 5</td>
+                                <td class="small">
+                                    <div>{{ r.comment|truncatewords:25 }}</div>
+                                    {% if r.report_reason %}
+                                        <div class="text-danger mt-1">Report: {{ r.report_reason }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if r.is_reported %}
+                                        <span class="badge badge-status-PENDING me-1">Reported</span>
+                                    {% endif %}
+                                    <span class="badge {% if r.is_approved %}badge-status-APPROVED{% else %}badge-status-CANCELLED{% endif %}">
+                                        {% if r.is_approved %}Visible{% else %}Hidden{% endif %}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <form action="{% url 'dashboard:admin_review_moderate' r.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm {% if r.is_approved %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                            {% if r.is_approved %}Hide Review{% else %}Approve Review{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No product reviews submitted yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

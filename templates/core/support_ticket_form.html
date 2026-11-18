@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Open Support Ticket — MultiCart{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mc-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h4 fw-bold mb-1">Open Customer Support Ticket</h1>
+                    <p class="text-muted small mb-0">Describe your issue and optionally attach an image or PDF document.</p>
+                </div>
+                <a href="{% url 'core:support_ticket_list' %}" class="btn btn-outline-secondary btn-sm">&larr; My Tickets</a>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate data-prevent-double-submit>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.category.label }}</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.subject.label }}</label>
+                        {{ form.subject }}
+                        {% if form.subject.errors %}<div class="text-danger small mt-1">{{ form.subject.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.order.label }} (Optional)</label>
+                        {{ form.order }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.seller_order.label }} (Optional)</label>
+                        {{ form.seller_order }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.attachment.label }} (Optional, JPG/PNG/WEBP/PDF max 5 MB)</label>
+                        {{ form.attachment }}
+                        {% if form.attachment.errors %}<div class="text-danger small mt-1">{{ form.attachment.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4" data-loading-text="Submitting ticket...">
+                        <i class="bi bi-send me-1"></i>Submit Ticket
+                    </button>
+                    <a href="{% url 'core:support_ticket_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

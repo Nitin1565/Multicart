@@ -31,16 +31,25 @@
                 </a>
             {% endif %}
             <a href="{% url 'catalog:seller_product_list' %}" class="mc-sidebar-link" data-match-path="/catalog/seller/products/" data-match-exact="true">
-                <i class="bi bi-box-seam"></i><span>Products &amp; Inventory</span>
+                <i class="bi bi-box-seam"></i><span>Products &amp; Catalog</span>
             </a>
             <a href="{% url 'catalog:seller_product_create' %}" class="mc-sidebar-link" data-match-path="{% url 'catalog:seller_product_create' %}" data-match-exact="true">
                 <i class="bi bi-plus-circle"></i><span>Add Product</span>
             </a>
+            <a href="{% url 'catalog:seller_inventory_ledger' %}" class="mc-sidebar-link" data-match-path="{% url 'catalog:seller_inventory_ledger' %}">
+                <i class="bi bi-clipboard-data"></i><span>Inventory Ledger</span>
+            </a>
             <a href="{% url 'orders:seller_order_list' %}" class="mc-sidebar-link" data-match-path="/orders/seller/orders/">
                 <i class="bi bi-receipt"></i><span>Incoming Orders</span>
             </a>
-            <a href="{% url 'dashboard:seller_overview' %}#seller-earnings" class="mc-sidebar-link">
-                <i class="bi bi-wallet2"></i><span>Earnings &amp; Commission</span>
+            <a href="{% url 'orders:seller_return_list' %}" class="mc-sidebar-link" data-match-path="{% url 'orders:seller_return_list' %}">
+                <i class="bi bi-arrow-return-left"></i><span>Return Requests</span>
+            </a>
+            <a href="{% url 'dashboard:seller_finances' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:seller_finances' %}">
+                <i class="bi bi-wallet2"></i><span>Finances &amp; Analytics</span>
+            </a>
+            <a href="{% url 'dashboard:seller_sales_csv' %}" class="mc-sidebar-link">
+                <i class="bi bi-filetype-csv"></i><span>Export Sales CSV</span>
             </a>
             <a href="{% url 'accounts:seller_onboarding' %}" class="mc-sidebar-link" data-match-path="{% url 'accounts:seller_onboarding' %}" data-match-exact="true">
                 <i class="bi bi-gear"></i><span>Store Settings</span>

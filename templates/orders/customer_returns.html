@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}My Returns & Refunds — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-peach">
+            <i class="bi bi-arrow-return-left"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">My Return &amp; Refund Requests</h1>
+            <p class="text-muted small mb-0">Track item return approvals, restock verification, and refund processing across sellers.</p>
+        </div>
+    </div>
+    <a href="{% url 'orders:customer_order_list' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-box-seam me-1"></i>My Orders
+    </a>
+</div>
+
+{% if return_requests %}
+    <div class="mc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Return #</th>
+                        <th>Seller Order</th>
+                        <th>Item</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-end">Refund Amount</th>
+                        <th>Reason &amp; Note</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ret in return_requests %}
+                        <tr>
+                            <td class="fw-bold">{{ ret.return_number }}</td>
+                            <td class="small">
+                                <a href="{% url 'orders:customer_order_detail' ret.seller_order.order.order_number %}" class="text-decoration-none fw-semibold">
+                                    {{ ret.seller_order.seller_order_number }}
+                                </a>
+                                <div class="text-muted">{{ ret.seller_order.seller.store_name }}</div>
+                            </td>
+                            <td class="small fw-semibold">{{ ret.order_item.product_name_snapshot }}</td>
+                            <td class="text-center">{{ ret.quantity }}</td>
+                            <td class="text-end fw-bold">{{ currency_symbol }}{{ ret.refund_amount }}</td>
+                            <td class="small">
+                                <div class="fw-semibold">{{ ret.get_reason_display }}</div>
+                                {% if ret.seller_response_note %}
+                                    <div class="text-muted">Seller Note: {{ ret.seller_response_note }}</div>
+                                {% endif %}
+                                {% if ret.admin_resolution_note %}
+                                    <div class="text-muted">Admin Note: {{ ret.admin_resolution_note }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge badge-status-{{ ret.status }}">{{ ret.get_status_display }}</span>
+                            </td>
+                            <td class="text-end">
+                                {% if ret.status == 'REQUESTED' %}
+                                    <form action="{% url 'orders:customer_cancel_return' ret.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button>
+                                    </form>
+                                {% else %}
+                                    <span class="small text-muted">{{ ret.created_at|date:"M d, Y" }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <span class="mc-icon-clay mc-icon-blue mb-3" style="width: 64px; height: 64px; font-size: 1.6rem;">
+            <i class="bi bi-arrow-return-left"></i>
+        </span>
+        <h5 class="fw-bold">No Return Requests Found</h5>
+        <p class="text-muted small mb-3">Delivered items within the marketplace return window can be returned directly from your order details page.</p>
+        <a href="{% url 'orders:customer_order_list' %}" class="btn btn-outline-primary btn-sm">View Orders</a>
+    </div>
+{% endif %}
+{% endblock %}

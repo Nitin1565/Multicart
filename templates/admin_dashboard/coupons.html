@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Coupons &amp; Promos — MultiCart Admin{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/admin_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Promotional Coupon &amp; Discount Engine</h1>
+                <p class="text-muted small mb-0">Create platform-wide or seller-specific promo codes with minimums, max caps, and usage quotas.</p>
+            </div>
+            <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
+        </div>
+
+        <!-- Create Coupon Card -->
+        <div class="mc-card p-4 mb-4">
+            <h5 class="h6 fw-bold mb-3"><i class="bi bi-ticket-perforated-fill text-primary me-2"></i>Create New Coupon</h5>
+            <form method="post" class="row g-3">
+                {% csrf_token %}
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Code</label>
+                    <input type="text" name="code" class="form-control form-control-sm text-uppercase" placeholder="WELCOME10" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Discount Type</label>
+                    <select name="discount_type" class="form-select form-select-sm">
+                        {% for val, label in discount_types %}
+                            <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Discount Value</label>
+                    <input type="number" step="0.01" min="0.01" name="discount_value" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Seller Scope (Optional)</label>
+                    <select name="seller_id" class="form-select form-select-sm">
+                        <option value="">Platform-Wide (All Sellers)</option>
+                        {% for s in sellers %}
+                            <option value="{{ s.id }}">{{ s.store_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Min Order ({{ currency_symbol }})</label>
+                    <input type="number" step="0.01" min="0" name="min_order_amount" value="0" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Max Discount Cap</label>
+                    <input type="number" step="0.01" min="0" name="max_discount_amount" class="form-control form-control-sm" placeholder="Optional cap">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Total Limit</label>
+                    <input type="number" min="1" name="usage_limit" class="form-control form-control-sm" placeholder="Unlimited">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Per-User Limit</label>
+                    <input type="number" min="1" name="per_user_limit" value="1" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Valid Until</label>
+                    <input type="date" name="valid_until" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label small fw-semibold">Description</label>
+                    <input type="text" name="description" class="form-control form-control-sm" placeholder="e.g. 10% off festive marketplace offer">
+                </div>
+                <div class="col-md-3 d-flex align-items-center pt-4">
+                    <div class="form-check">
+                        <input type="checkbox" name="first_order_only" value="1" id="firstOrderCheck" class="form-check-input">
+                        <label class="form-check-label small fw-semibold" for="firstOrderCheck">First order only</label>
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Create Coupon</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Existing Coupons Table -->
+        <div class="mc-card p-4">
+            <h5 class="h6 fw-bold mb-3">Active &amp; Archived Coupons</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Discount</th>
+                            <th>Scope</th>
+                            <th>Rules &amp; Usage</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in coupons %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ c.code }}</div>
+                                    <div class="small text-muted">{{ c.description }}</div>
+                                </td>
+                                <td class="fw-semibold">
+                                    {% if c.discount_type == 'PERCENTAGE' %}
+                                        {{ c.discount_value }}%{% if c.max_discount_amount %} (max {{ currency_symbol }}{{ c.max_discount_amount }}){% endif %}
+                                    {% else %}
+                                        {{ currency_symbol }}{{ c.discount_value }}
+                                    {% endif %}
+                                </td>
+                                <td class="small">{{ c.seller.store_name|default:"Platform-Wide" }}</td>
+                                <td class="small">
+                                    Min {{ currency_symbol }}{{ c.min_order_amount }} &bull; Used {{ c.times_used }}{% if c.usage_limit %}/{{ c.usage_limit }}{% endif %}
+                                    {% if c.first_order_only %}<span class="badge bg-light text-secondary border ms-1">First Order</span>{% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {% if c.is_active %}badge-status-APPROVED{% else %}badge-status-CANCELLED{% endif %}">
+                                        {% if c.is_active %}Active{% else %}Paused{% endif %}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <form action="{% url 'dashboard:admin_coupon_toggle' c.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            {% if c.is_active %}Pause{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No coupons created yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

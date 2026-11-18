@@ -31,8 +31,26 @@
             <a href="{% url 'dashboard:admin_orders' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_orders' %}">
                 <i class="bi bi-receipt-cutoff"></i><span>Orders &amp; Payments</span>
             </a>
+            <a href="{% url 'dashboard:admin_returns' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_returns' %}">
+                <i class="bi bi-arrow-return-left"></i><span>Returns &amp; Refunds</span>
+            </a>
+            <a href="{% url 'dashboard:admin_coupons' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_coupons' %}">
+                <i class="bi bi-ticket-perforated"></i><span>Coupons &amp; Promos</span>
+            </a>
+            <a href="{% url 'dashboard:admin_reviews' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_reviews' %}">
+                <i class="bi bi-chat-square-quote"></i><span>Review Moderation</span>
+            </a>
+            <a href="{% url 'dashboard:admin_tickets' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_tickets' %}">
+                <i class="bi bi-life-preserver"></i><span>Support Tickets</span>
+            </a>
+            <a href="{% url 'dashboard:admin_audit_logs' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_audit_logs' %}">
+                <i class="bi bi-journal-text"></i><span>Audit Logs</span>
+            </a>
             <a href="{% url 'dashboard:admin_settings' %}" class="mc-sidebar-link" data-match-path="{% url 'dashboard:admin_settings' %}">
-                <i class="bi bi-percent"></i><span>Commission Settings</span>
+                <i class="bi bi-percent"></i><span>Commission &amp; Tax</span>
+            </a>
+            <a href="{% url 'dashboard:admin_commission_csv' %}" class="mc-sidebar-link">
+                <i class="bi bi-filetype-csv"></i><span>Export Commission CSV</span>
             </a>
             <a href="/django-admin/" class="mc-sidebar-link">
                 <i class="bi bi-sliders"></i><span>Django Admin</span>

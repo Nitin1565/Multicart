@@ -2,11 +2,13 @@
 Custom User and SellerProfile models for MultiCart.
 Established prior to initial migration as recommended by Django best practices.
 """
+from decimal import Decimal
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
-from apps.core.models import TimeStampedModel
+from apps.core.models import PlatformSetting, TimeStampedModel
 
 
 class User(AbstractUser):
@@ -113,6 +115,21 @@ class SellerProfile(TimeStampedModel):
     )
     rejection_reason = models.TextField(blank=True)
     approved_at = models.DateTimeField(null=True, blank=True)
+    commission_rate_override = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(Decimal("0.00")),
+            MaxValueValidator(Decimal("50.00")),
+        ],
+        help_text="Optional seller-specific commission % override. Leave blank to use platform default.",
+    )
+    low_stock_threshold = models.PositiveIntegerField(
+        default=5,
+        help_text="Default low-stock threshold for seller dashboard alerts.",
+    )
 
     class Meta:
         verbose_name = "Seller Profile"
@@ -128,6 +145,13 @@ class SellerProfile(TimeStampedModel):
     @property
     def is_approved(self) -> bool:
         return self.approval_status == self.ApprovalStatus.APPROVED
+
+    @property
+    def effective_commission_rate(self) -> Decimal:
+        """Return seller-specific commission rate override if set, otherwise platform default."""
+        if self.commission_rate_override is not None:
+            return self.commission_rate_override
+        return PlatformSetting.get_solo().commission_percent
 
     def approve(self):
         """Mark the seller profile as APPROVED and record timestamp."""

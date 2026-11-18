@@ -12,7 +12,12 @@
                 <h1 class="h3 fw-bold mb-1">Marketplace Order &amp; Commission Monitoring</h1>
                 <p class="text-muted small mb-0">Inspect parent orders, seller-specific child order splits, commission deductions, and payment records.</p>
             </div>
-            <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
+            <div class="d-flex gap-2">
+                <a href="{% url 'dashboard:admin_commission_csv' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-filetype-csv me-1"></i>Export Commission CSV
+                </a>
+                <a href="{% url 'dashboard:admin_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Admin Overview</a>
+            </div>
         </div>
 
         <div class="mc-card p-4 mb-4">
@@ -97,6 +102,40 @@
                             </tr>
                         {% empty %}
                             <tr><td colspan="7" class="text-center py-3 text-muted">No payment records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mc-card p-4 mt-4">
+            <h5 class="fw-bold mb-3">Refund Audit Log</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Refund #</th>
+                            <th>Parent / Seller Order</th>
+                            <th>Method</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rf in refunds %}
+                            <tr>
+                                <td class="fw-bold">{{ rf.refund_number }}</td>
+                                <td class="small">{{ rf.order.order_number }} &bull; {{ rf.seller_order.seller_order_number }}</td>
+                                <td class="small">{{ rf.get_refund_method_display }}</td>
+                                <td class="fw-semibold text-danger">{{ currency_symbol }}{{ rf.amount }}</td>
+                                <td><span class="badge badge-status-{{ rf.status }}">{{ rf.get_status_display }}</span></td>
+                                <td class="small text-secondary">{{ rf.notes|default:"—" }}</td>
+                                <td class="small text-muted">{{ rf.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="7" class="text-center py-3 text-muted">No refund records yet.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

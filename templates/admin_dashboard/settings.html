@@ -29,6 +29,18 @@
                         </div>
 
                         <div class="mb-3">
+                            <label class="form-label fw-semibold">Marketplace Tax Percentage (%)</label>
+                            <input type="number" step="0.01" min="0" max="30" name="tax_percent" value="{{ platform_setting.tax_percent }}" class="form-control" required>
+                            <div class="form-text small">Optional tax percentage applied proportionally across SellerOrders (0% disables extra tax line).</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Return Eligibility Window (Days)</label>
+                            <input type="number" min="1" max="90" name="return_window_days" value="{{ platform_setting.return_window_days }}" class="form-control" required>
+                            <div class="form-text small">Number of days after delivery that customers may initiate return requests.</div>
+                        </div>
+
+                        <div class="mb-3">
                             <label class="form-label fw-semibold">Default Per-Seller Shipping Fee ({{ currency_symbol }})</label>
                             <input type="number" step="0.01" min="0" name="default_shipping_fee" value="{{ platform_setting.default_shipping_fee }}" class="form-control" required>
                         </div>
@@ -39,7 +51,7 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary px-4" data-loading-text="Saving settings...">
-                            <i class="bi bi-save me-2"></i>Save Commission &amp; Shipping Settings
+                            <i class="bi bi-save me-2"></i>Save Marketplace Settings
                         </button>
                     </form>
                 </div>

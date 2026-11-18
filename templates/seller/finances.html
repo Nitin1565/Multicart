@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Finances &amp; Analytics — {{ seller.store_name }}{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Seller Finances, Ledger &amp; Performance Analytics</h1>
+                <p class="text-muted small mb-0">Inspect pending vs. settled available balances, commissions, refunds, and daily/monthly sales.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'dashboard:seller_sales_csv' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-filetype-csv me-1"></i>Export Sales CSV
+                </a>
+                <a href="{% url 'dashboard:seller_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Seller Overview</a>
+            </div>
+        </div>
+
+        <!-- Date Range Filter -->
+        <div class="mc-card p-3 mb-4">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-sm-4">
+                    <label class="form-label small fw-semibold mb-1">Start Date</label>
+                    <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label small fw-semibold mb-1">End Date</label>
+                    <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-sm-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter Period</button>
+                    <a href="{% url 'dashboard:seller_finances' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Financial KPIs & Balances -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-clay-pastel-mint p-3 h-100">
+                    <div class="small fw-bold text-muted text-uppercase">Available Balance</div>
+                    <div class="fs-3 fw-bold mt-1" style="color: #134E3A;">{{ currency_symbol }}{{ available_balance }}</div>
+                    <div class="small text-muted">Settled (Delivered / Completed)</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-clay-pastel-peach p-3 h-100">
+                    <div class="small fw-bold text-muted text-uppercase">Pending Balance</div>
+                    <div class="fs-3 fw-bold mt-1" style="color: #6B2D16;">{{ currency_symbol }}{{ pending_balance }}</div>
+                    <div class="small text-muted">Awaiting delivery completion</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-clay-pastel-blue p-3 h-100">
+                    <div class="small fw-bold text-muted text-uppercase">Period Net Earnings</div>
+                    <div class="fs-3 fw-bold mt-1" style="color: var(--mc-navy);">{{ currency_symbol }}{{ net_earnings }}</div>
+                    <div class="small text-muted">Gross {{ currency_symbol }}{{ gross_sales }} &bull; Comm -{{ currency_symbol }}{{ total_commission }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="mc-card mc-stat-card p-3 h-100">
+                    <div class="small fw-bold text-muted text-uppercase">Performance &amp; Refunds</div>
+                    <div class="fs-4 fw-bold mt-1">{{ fulfillment_rate }}% <span class="fs-6 fw-normal text-muted">Fulfilled</span></div>
+                    <div class="small text-muted">AOV {{ currency_symbol }}{{ avg_order_value }} &bull; Refunds {{ currency_symbol }}{{ total_refunds }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily & Monthly Charts -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="mc-card p-4 h-100">
+                    <h5 class="h6 fw-bold mb-3"><i class="bi bi-graph-up text-primary me-2"></i>Daily Gross Sales</h5>
+                    <div style="height: 230px;"><canvas id="sellerDailySalesChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="mc-card p-4 h-100">
+                    <h5 class="h6 fw-bold mb-3"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Monthly Sales Revenue</h5>
+                    <div style="height: 230px;"><canvas id="sellerMonthlySalesChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Products & Immutable Ledger -->
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="mc-card p-4 h-100">
+                    <h5 class="h6 fw-bold mb-3">Best-Selling Products</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-center">Units</th>
+                                    <th class="text-end">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tp in top_products %}
+                                    <tr>
+                                        <td class="small">
+                                            <div class="fw-semibold">{{ tp.product_name_snapshot }}</div>
+                                            <div class="text-muted">{{ tp.product_sku_snapshot }}</div>
+                                        </td>
+                                        <td class="text-center fw-bold">{{ tp.units_sold }}</td>
+                                        <td class="text-end fw-bold">{{ currency_symbol }}{{ tp.revenue }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="3" class="text-center py-3 text-muted small">No sales in this period.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="mc-card p-4 h-100">
+                    <h5 class="h6 fw-bold mb-3">Immutable Financial Ledger</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Sub-Order</th>
+                                    <th>Type</th>
+                                    <th class="text-end">Net Amount</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in ledger_entries %}
+                                    <tr>
+                                        <td class="small text-muted">{{ entry.created_at|date:"M d, Y" }}</td>
+                                        <td class="small fw-semibold">{{ entry.seller_order.seller_order_number }}</td>
+                                        <td class="small">{{ entry.get_entry_type_display }}</td>
+                                        <td class="text-end fw-bold {% if entry.net_amount < 0 %}text-danger{% else %}text-success{% endif %}">
+                                            {{ currency_symbol }}{{ entry.net_amount }}
+                                        </td>
+                                        <td><span class="badge badge-status-{{ entry.balance_status }}">{{ entry.get_balance_status_display }}</span></td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="5" class="text-center py-3 text-muted small">No ledger entries recorded yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const dailyCtx = document.getElementById("sellerDailySalesChart");
+    if (dailyCtx && typeof Chart !== "undefined") {
+        new Chart(dailyCtx, {
+            type: "line",
+            data: {
+                labels: {{ daily_labels_json|safe }},
+                datasets: [{
+                    label: "Daily Sales ({{ currency_symbol }})",
+                    data: {{ daily_sales_json|safe }},
+                    borderColor: "#4B79D9",
+                    backgroundColor: "rgba(114, 153, 232, 0.2)",
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+    const monthlyCtx = document.getElementById("sellerMonthlySalesChart");
+    if (monthlyCtx && typeof Chart !== "undefined") {
+        new Chart(monthlyCtx, {
+            type: "bar",
+            data: {
+                labels: {{ monthly_labels_json|safe }},
+                datasets: [{
+                    label: "Monthly Revenue ({{ currency_symbol }})",
+                    data: {{ monthly_sales_json|safe }},
+                    backgroundColor: "#B8DEC9",
+                    borderColor: "#134E3A",
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+});
+</script>
+{% endblock %}

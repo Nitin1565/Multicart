@@ -62,11 +62,13 @@
             <div class="mc-clay-inset p-3 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="small fw-semibold">Stock Availability</span>
-                    {% if product.stock > 0 %}
-                        <span class="badge badge-status-APPROVED"><i class="bi bi-check-circle me-1"></i>In Stock ({{ product.stock }} available)</span>
-                    {% else %}
-                        <span class="badge badge-status-CANCELLED">Out of Stock</span>
-                    {% endif %}
+                    {% with avail=product.total_available_stock %}
+                        {% if avail > 0 %}
+                            <span id="productStockBadge" class="badge badge-status-APPROVED"><i class="bi bi-check-circle me-1"></i>In Stock ({{ avail }} available)</span>
+                        {% else %}
+                            <span id="productStockBadge" class="badge badge-status-CANCELLED">Out of Stock</span>
+                        {% endif %}
+                    {% endwith %}
                 </div>
                 <div class="d-flex justify-content-between align-items-center small text-muted">
                     <span>Fulfilled Independently By</span>
@@ -77,13 +79,25 @@
             </div>
 
             {% if product.is_purchasable %}
-                <form action="/cart/add/{{ product.id }}/" method="post" class="row g-3 align-items-center">
+                <form action="/cart/add/{{ product.id }}/" method="post" class="row g-3 align-items-end mb-3">
                     {% csrf_token %}
+                    {% if variants %}
+                        <div class="col-12">
+                            <label for="variantSelect" class="form-label small fw-semibold">Select Option / Variant</label>
+                            <select name="variant_id" id="variantSelect" class="form-select">
+                                {% for v in variants %}
+                                    <option value="{{ v.id }}" data-price="{{ v.effective_price }}" data-stock="{{ v.stock }}" {% if v.stock <= 0 %}disabled{% endif %}>
+                                        {{ v.name }} — {{ currency_symbol }}{{ v.effective_price }} ({% if v.stock > 0 %}{{ v.stock }} available{% else %}Out of stock{% endif %})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
                     <div class="col-auto">
-                        <label for="qtyInput" class="visually-hidden">Quantity</label>
+                        <label for="qtyInput" class="form-label small fw-semibold mb-1">Qty</label>
                         <div class="input-group">
                             <span class="input-group-text small">Qty</span>
-                            <input type="number" id="qtyInput" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control text-center fw-bold" style="width: 90px;">
+                            <input type="number" id="qtyInput" name="quantity" value="1" min="1" max="{{ product.total_available_stock }}" class="form-control text-center fw-bold" style="width: 90px;">
                         </div>
                     </div>
                     <div class="col-sm-auto flex-grow-1">
@@ -93,7 +107,44 @@
                     </div>
                 </form>
             {% else %}
-                <button class="btn btn-outline-secondary btn-lg w-100" disabled>Currently Unavailable</button>
+                <button class="btn btn-outline-secondary btn-lg w-100 mb-3" disabled>Currently Unavailable</button>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2">
+                <form action="{% url 'catalog:compare_add' product.id %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left-right me-1"></i>{% if in_compare %}In Compare List{% else %}Add to Compare{% endif %}
+                    </button>
+                </form>
+                {% if user.is_authenticated %}
+                    <form action="{% url 'catalog:wishlist_toggle' product.id %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn {% if in_wishlist %}btn-danger{% else %}btn-outline-secondary{% endif %} btn-sm">
+                            <i class="bi bi-heart{% if in_wishlist %}-fill{% endif %} me-1"></i>{% if in_wishlist %}Saved in Wishlist{% else %}Save to Wishlist{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            {% if product.specifications %}
+                <div class="mt-4 pt-3 border-top border-dark border-opacity-10">
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2">Specifications</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0 small">
+                            <tbody>
+                                {% for k, v in product.specifications.items %}
+                                    <tr>
+                                        <th class="text-muted fw-semibold" style="width: 40%;">{{ k }}</th>
+                                        <td class="text-dark">{{ v }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             {% endif %}
         </div>
     </div>
@@ -119,8 +170,41 @@
                                     {{ review.rating }} / 5 <i class="bi bi-star-fill text-warning"></i>
                                 </span>
                             </div>
-                            <p class="small text-secondary mb-1">{{ review.comment }}</p>
-                            <div class="text-muted" style="font-size: 0.74rem;">Reviewed on {{ review.created_at|date:"M d, Y" }}</div>
+                            <p class="small text-secondary mb-2">{{ review.comment }}</p>
+                            {% if review.image %}
+                                <div class="mb-2">
+                                    <img src="{{ review.image.url }}" alt="Review attachment" class="rounded-3 border" style="max-height: 110px; object-fit: cover;">
+                                </div>
+                            {% endif %}
+                            {% if review.seller_response %}
+                                <div class="p-2 px-3 rounded-3 mb-2 small" style="background: var(--mc-pale-blue-soft); border-left: 3px solid var(--mc-navy);">
+                                    <div class="fw-bold text-dark"><i class="bi bi-shop me-1"></i>Seller Response ({{ product.seller.store_name }})</div>
+                                    <div class="text-secondary">{{ review.seller_response }}</div>
+                                </div>
+                            {% endif %}
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted" style="font-size: 0.74rem;">
+                                <span>Reviewed on {{ review.created_at|date:"M d, Y" }}</span>
+                                <div class="d-flex gap-2 align-items-center">
+                                    {% if user.is_authenticated and user.is_seller and user.seller_profile.id == product.seller_id and not review.seller_response %}
+                                        <form action="{% url 'catalog:seller_reply_review' review.id %}" method="post" class="d-flex gap-1 align-items-center">
+                                            {% csrf_token %}
+                                            <input type="text" name="seller_response" class="form-control form-control-sm" placeholder="Reply publicly..." required style="max-width: 180px;">
+                                            <button type="submit" class="btn btn-outline-primary btn-sm py-0 px-2">Reply</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if user.is_authenticated and user.id != review.customer_id and not review.is_reported %}
+                                        <form action="{% url 'catalog:report_review' review.id %}" method="post" class="d-flex gap-1 align-items-center">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="reason" value="Flagged by marketplace user">
+                                            <button type="submit" class="btn btn-link btn-sm text-muted p-0 text-decoration-none" style="font-size: 0.74rem;">
+                                                <i class="bi bi-flag me-1"></i>Report
+                                            </button>
+                                        </form>
+                                    {% elif review.is_reported %}
+                                        <span class="badge bg-light text-muted border">Reported</span>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
                     {% endfor %}
                 </div>
@@ -134,7 +218,12 @@
         <div class="mc-card p-4 h-100">
             <h5 class="fw-bold mb-2">{% if user_review %}Update Your Review{% else %}Write a Product Review{% endif %}</h5>
             {% if user.is_authenticated %}
-                <form action="{% url 'catalog:submit_review' product.slug %}" method="post">
+                {% if has_verified_purchase %}
+                    <div class="alert mc-alert alert-success py-2 small mb-3">
+                        <i class="bi bi-patch-check-fill me-1"></i>You have a delivered order for this item &mdash; your review will carry a Verified Purchase badge.
+                    </div>
+                {% endif %}
+                <form action="{% url 'catalog:submit_review' product.slug %}" method="post" enctype="multipart/form-data">
                     {% csrf_token %}
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">{{ review_form.rating.label }}</label>
@@ -143,6 +232,10 @@
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">{{ review_form.comment.label }}</label>
                         {{ review_form.comment }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ review_form.image.label }}</label>
+                        {{ review_form.image }}
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm">
                         <i class="bi bi-send me-1"></i>{% if user_review %}Update Review{% else %}Submit Review{% endif %}
@@ -167,5 +260,26 @@
         {% endfor %}
     </div>
 </section>
+{% endif %}
+{% if variants %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const sel = document.getElementById("variantSelect");
+    const qty = document.getElementById("qtyInput");
+    const badge = document.getElementById("productStockBadge");
+    if (!sel) return;
+    function syncVariant() {
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt) return;
+        const stock = parseInt(opt.getAttribute("data-stock") || "1", 10);
+        if (qty && stock > 0) qty.max = stock;
+        if (badge) {
+            badge.textContent = stock > 0 ? ("In Stock (" + stock + " available)") : "Out of Stock";
+            badge.className = "badge " + (stock > 0 ? "badge-status-APPROVED" : "badge-status-CANCELLED");
+        }
+    }
+    sel.addEventListener("change", syncVariant);
+});
+</script>
 {% endif %}
 {% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Return Requests — {{ seller.store_name }}{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Customer Return &amp; Refund Requests</h1>
+                <p class="text-muted small mb-0">Review item return requests for {{ seller.store_name }}, verify condition, restock inventory, and finalize refunds.</p>
+            </div>
+            <a href="{% url 'orders:seller_order_list' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-receipt me-1"></i>Incoming Orders
+            </a>
+        </div>
+
+        <div class="mc-card p-4">
+            {% if return_requests %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Return # / Order</th>
+                                <th>Customer &amp; Item</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Refund Amount</th>
+                                <th>Reason &amp; Notes</th>
+                                <th>Status</th>
+                                <th class="text-end">Seller Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ret in return_requests %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">{{ ret.return_number }}</div>
+                                        <div class="small text-muted">{{ ret.seller_order.seller_order_number }}</div>
+                                    </td>
+                                    <td class="small">
+                                        <div class="fw-semibold">{{ ret.order_item.product_name_snapshot }}</div>
+                                        <div class="text-muted">{{ ret.customer.full_name }}</div>
+                                    </td>
+                                    <td class="text-center fw-bold">{{ ret.quantity }}</td>
+                                    <td class="text-end fw-bold">{{ currency_symbol }}{{ ret.refund_amount }}</td>
+                                    <td class="small">
+                                        <div class="fw-semibold">{{ ret.get_reason_display }}</div>
+                                        <div class="text-muted">{{ ret.description|truncatewords:15 }}</div>
+                                    </td>
+                                    <td><span class="badge badge-status-{{ ret.status }}">{{ ret.get_status_display }}</span></td>
+                                    <td class="text-end">
+                                        {% if ret.status == 'REQUESTED' %}
+                                            <div class="d-flex flex-column gap-1 align-items-end">
+                                                <form action="{% url 'orders:seller_return_action' ret.id %}" method="post" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="approve">
+                                                    <button type="submit" class="btn btn-outline-success btn-sm">Approve Return</button>
+                                                </form>
+                                                <form action="{% url 'orders:seller_return_action' ret.id %}" method="post" class="d-flex gap-1">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="reject">
+                                                    <input type="text" name="note" class="form-control form-control-sm" placeholder="Reject reason..." style="width: 120px;">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                                </form>
+                                            </div>
+                                        {% elif ret.status == 'APPROVED' or ret.status == 'RETURN_IN_TRANSIT' or ret.status == 'RECEIVED' or ret.status == 'REFUND_PENDING' %}
+                                            <form action="{% url 'orders:seller_return_action' ret.id %}" method="post" class="d-inline-flex align-items-center gap-2">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="refund">
+                                                <label class="form-check-label small">
+                                                    <input type="checkbox" name="restock" value="1" class="form-check-input" checked> Restock
+                                                </label>
+                                                <button type="submit" class="btn btn-primary btn-sm">Confirm &amp; Refund</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="small text-muted">{{ ret.updated_at|date:"M d, Y" }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="mc-clay-inset p-4 text-center text-muted small">No customer return requests for your store yet.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

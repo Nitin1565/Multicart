@@ -30,6 +30,15 @@
                                 <i class="bi bi-grid-1x2 me-1"></i>Marketplace
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link mc-nav-pill d-inline-flex align-items-center gap-1" href="{% url 'catalog:compare' %}" title="Compare Products">
+                                <i class="bi bi-arrow-left-right"></i>
+                                <span class="d-lg-none d-xl-inline">Compare</span>
+                                {% if compare_count %}
+                                    <span class="badge rounded-pill" style="background: var(--mc-lavender); color: var(--mc-navy);">{{ compare_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
 
                         {% if user.is_authenticated %}
                             {% if user.is_platform_admin %}
@@ -55,6 +64,24 @@
                             {% endif %}
 
                             <li class="nav-item">
+                                <a class="nav-link mc-nav-pill d-inline-flex align-items-center gap-1" href="{% url 'catalog:wishlist' %}" title="Wishlist">
+                                    <i class="bi bi-heart"></i>
+                                    {% if wishlist_count %}
+                                        <span class="badge rounded-pill" style="background: var(--mc-peach); color: #6B2D16;">{{ wishlist_count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link mc-nav-pill d-inline-flex align-items-center gap-1" href="{% url 'core:notifications' %}" title="Notifications">
+                                    <i class="bi bi-bell"></i>
+                                    {% if unread_notification_count %}
+                                        <span class="badge rounded-pill" style="background: var(--mc-mint); color: #134E3A;">{{ unread_notification_count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
                                 <a class="nav-link mc-nav-pill d-inline-flex align-items-center gap-1" href="/cart/">
                                     <i class="bi bi-cart3"></i>
                                     <span>Cart</span>
@@ -74,6 +101,10 @@
                                     </li>
                                     <li><a class="dropdown-item" href="{% url 'dashboard:customer_overview' %}"><i class="bi bi-speedometer2 me-2 text-primary"></i>My Dashboard</a></li>
                                     <li><a class="dropdown-item" href="/orders/my-orders/"><i class="bi bi-box-seam me-2 text-primary"></i>My Orders</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'orders:customer_return_list' %}"><i class="bi bi-arrow-return-left me-2 text-primary"></i>My Returns</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'catalog:wishlist' %}"><i class="bi bi-heart me-2 text-primary"></i>Wishlist ({{ wishlist_count|default:0 }})</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'core:notifications' %}"><i class="bi bi-bell me-2 text-primary"></i>Notifications</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'core:support_ticket_list' %}"><i class="bi bi-life-preserver me-2 text-primary"></i>Support Tickets</a></li>
                                     <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person-gear me-2 text-primary"></i>Profile &amp; Address</a></li>
                                     {% if user.is_seller %}
                                         <li><a class="dropdown-item" href="{% url 'accounts:seller_onboarding' %}"><i class="bi bi-shop-window me-2 text-primary"></i>Store Settings</a></li>

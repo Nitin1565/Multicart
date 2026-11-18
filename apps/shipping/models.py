@@ -8,12 +8,13 @@ from apps.orders.models import SellerOrder
 
 
 class Shipment(TimeStampedModel):
-    """Tracks carrier, tracking number, and delivery lifecycle for one SellerOrder."""
+    """Tracks carrier, tracking number/URL, dispatch & delivery dates for one SellerOrder."""
 
     class Status(models.TextChoices):
         NOT_SHIPPED = "NOT_SHIPPED", "Not Shipped"
         SHIPPED = "SHIPPED", "Shipped"
         IN_TRANSIT = "IN_TRANSIT", "In Transit"
+        OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY", "Out for Delivery"
         DELIVERED = "DELIVERED", "Delivered"
         LOST = "LOST", "Lost in Transit"
 
@@ -24,12 +25,14 @@ class Shipment(TimeStampedModel):
     )
     carrier_name = models.CharField(max_length=100, blank=True)
     tracking_number = models.CharField(max_length=100, blank=True, db_index=True)
+    tracking_url = models.URLField(blank=True)
     status = models.CharField(
-        max_length=20,
+        max_length=25,
         choices=Status.choices,
         default=Status.NOT_SHIPPED,
         db_index=True,
     )
+    estimated_delivery_date = models.DateField(null=True, blank=True)
     shipped_at = models.DateTimeField(null=True, blank=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(blank=True)

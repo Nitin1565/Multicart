@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Ledger — {{ seller.store_name }}{% endblock %}
+
+{% block content %}
+<div class="mc-workspace-grid">
+    {% include "includes/seller_sidebar.html" %}
+
+    <div>
+        <div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Inventory Management &amp; Stock Ledger</h1>
+                <p class="text-muted small mb-0">Monitor low-stock alerts, adjust product/variant inventory, and audit immutable stock movements.</p>
+            </div>
+            <a href="{% url 'catalog:seller_product_list' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-box-seam me-1"></i>Manage Catalog
+            </a>
+        </div>
+
+        <!-- Alert Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="mc-card mc-clay-pastel-peach p-3 h-100">
+                    <div class="fw-bold small text-uppercase mb-2" style="color: #7F1D1D;">
+                        <i class="bi bi-exclamation-octagon-fill me-1"></i>Out of Stock ({{ out_of_stock_products|length }})
+                    </div>
+                    {% if out_of_stock_products %}
+                        <ul class="list-unstyled small mb-0">
+                            {% for p in out_of_stock_products|slice:":5" %}
+                                <li class="py-1 d-flex justify-content-between">
+                                    <span>{{ p.name }} ({{ p.sku }})</span>
+                                    <span class="badge badge-status-CANCELLED">0 left</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="small text-muted">All products currently have available inventory.</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mc-card mc-clay-pastel-peach p-3 h-100">
+                    <div class="fw-bold small text-uppercase mb-2" style="color: #6B2D16;">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Low Stock Alerts ({{ low_stock_products|length }})
+                    </div>
+                    {% if low_stock_products %}
+                        <ul class="list-unstyled small mb-0">
+                            {% for p in low_stock_products|slice:":5" %}
+                                <li class="py-1 d-flex justify-content-between">
+                                    <span>{{ p.name }} (Threshold: {{ p.low_stock_threshold }})</span>
+                                    <span class="badge badge-status-PENDING">{{ p.total_available_stock }} left</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="small text-muted">No products are below their low-stock threshold.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Manual Stock Adjustment Form -->
+        <div class="mc-card p-4 mb-4">
+            <h5 class="h6 fw-bold mb-3"><i class="bi bi-plus-slash-minus text-primary me-2"></i>Record Manual Inventory Adjustment</h5>
+            <form action="{% url 'catalog:seller_inventory_adjust' %}" method="post" class="row g-3 align-items-end">
+                {% csrf_token %}
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Product</label>
+                    <select name="product_id" id="ledgerProductSelect" class="form-select form-select-sm" required>
+                        {% for p in products %}
+                            <option value="{{ p.id }}">{{ p.name }} ({{ p.sku }} &bull; Stock: {{ p.stock }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Variant (Optional)</label>
+                    <select name="variant_id" id="ledgerVariantSelect" class="form-select form-select-sm">
+                        <option value="">Base Product Stock</option>
+                        {% for p in products %}
+                            {% for v in p.variants.all %}
+                                <option value="{{ v.id }}" data-product="{{ p.id }}">{{ p.name }} &rarr; {{ v.name }} ({{ v.stock }})</option>
+                            {% endfor %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Reason</label>
+                    <select name="reason" class="form-select form-select-sm" required>
+                        {% for val, label in reason_choices %}
+                            <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Qty Change (+/-)</label>
+                    <input type="number" name="quantity_change" class="form-control form-control-sm" value="10" required>
+                </div>
+                <div class="col-md-9">
+                    <label class="form-label small fw-semibold">Audit Note</label>
+                    <input type="text" name="note" class="form-control form-control-sm" placeholder="Supplier restock shipment #123...">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-check2-circle me-1"></i>Apply &amp; Log Stock
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Immutable Stock Ledger Table -->
+        <div class="mc-card p-4">
+            <h5 class="h6 fw-bold mb-3">Recent Inventory Transactions</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Product / Variant</th>
+                            <th>Reason</th>
+                            <th class="text-center">Change</th>
+                            <th class="text-center">Stock After</th>
+                            <th>Reference / Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in movements %}
+                            <tr>
+                                <td class="small text-muted">{{ m.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <div class="fw-semibold small">{{ m.product.name }}</div>
+                                    {% if m.variant %}
+                                        <div class="text-muted" style="font-size: 0.76rem;">Variant: {{ m.variant.name }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="small"><span class="badge bg-light text-secondary border">{{ m.get_reason_display }}</span></td>
+                                <td class="text-center fw-bold {% if m.quantity_change > 0 %}text-success{% else %}text-danger{% endif %}">
+                                    {% if m.quantity_change > 0 %}+{% endif %}{{ m.quantity_change }}
+                                </td>
+                                <td class="text-center fw-semibold">{{ m.stock_after }}</td>
+                                <td class="small text-secondary">
+                                    {% if m.reference_order %}<code>{{ m.reference_order }}</code> &bull; {% endif %}{{ m.note|default:"—" }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No inventory transactions recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -4,13 +4,19 @@ from django.db.utils import OperationalError, ProgrammingError
 
 
 def marketplace_context(request):
-    """Provide global navigation categories, cart item count, and platform settings."""
+    """
+    Provide global navigation categories, cart item count, wishlist count,
+    comparison count, unread notification count, and platform settings.
+    """
     context = {
         "currency_symbol": getattr(settings, "CURRENCY_SYMBOL", "₹"),
         "currency_code": getattr(settings, "CURRENCY_CODE", "INR"),
         "platform_settings": None,
         "nav_categories": [],
         "cart_item_count": 0,
+        "wishlist_count": 0,
+        "compare_count": 0,
+        "unread_notification_count": 0,
     }
 
     try:
@@ -29,6 +35,13 @@ def marketplace_context(request):
     except (OperationalError, ProgrammingError, ImportError, Exception):
         pass
 
+    if getattr(request, "session", None) is not None:
+        try:
+            compare_ids = request.session.get("compare_product_ids", [])
+            context["compare_count"] = len(compare_ids)
+        except Exception:
+            pass
+
     if getattr(request, "user", None) and request.user.is_authenticated:
         try:
             from apps.cart.models import Cart
@@ -38,6 +51,24 @@ def marketplace_context(request):
                 context["cart_item_count"] = sum(
                     item.quantity for item in cart.items.select_related("product")
                 )
+        except (OperationalError, ProgrammingError, ImportError, Exception):
+            pass
+
+        try:
+            from apps.catalog.models import WishlistItem
+
+            context["wishlist_count"] = WishlistItem.objects.filter(
+                customer=request.user
+            ).count()
+        except (OperationalError, ProgrammingError, ImportError, Exception):
+            pass
+
+        try:
+            from apps.core.models import Notification
+
+            context["unread_notification_count"] = Notification.objects.filter(
+                recipient=request.user, is_read=False
+            ).count()
         except (OperationalError, ProgrammingError, ImportError, Exception):
             pass
 

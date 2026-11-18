@@ -22,19 +22,24 @@ One unified checkout atomically generates:
   - **Seller B (`SonicWave Audio`)**: `₹1,500.00` (1 `OrderItem` row; `₹150.00` commission; `₹1,350.00` net seller earnings)
   - **Seller C (`VisionPro Displays`)**: `₹8,000.00` (1 `OrderItem` row; `₹800.00` commission; `₹7,200.00` net seller earnings)
 
+### Professional Marketplace Capabilities
+- **Customer Experience**: Side-by-side product comparison (`max 4`, spec diff matrix), named Wishlists with price-drop and restock alerts, advanced filtering (`min_rating`, rating & popularity sorting), server-verified purchase reviews with optional images/seller replies/reporting, platform & seller-scoped Coupons, in-app Notification Center, Support Tickets & Disputes thread, Partial/Item-Level Return Requests, and downloadable **PDF Invoices** (`reportlab`).
+- **Seller Workspace**: Product Variants (`ProductVariant` with SKU/price/stock overrides), immutable `InventoryTransaction` stock ledger & low-stock alerts, 8-step fulfillment status workflow (`NEW -> ACCEPTED -> PROCESSING -> PACKED -> SHIPPED -> OUT_FOR_DELIVERY -> DELIVERED -> COMPLETED`), `OrderStatusHistory` timeline, downloadable **PDF Packing Slips**, Return Request approvals & single-restock refund processing, double-entry-style `SellerLedgerEntry` (`PENDING` vs `AVAILABLE` balances), date-filtered Finances & Analytics with Chart.js, and CSV sales export.
+- **Administrator Governance Console**: Marketplace KPIs & refunds tracking, per-seller `commission_rate_override`, promotional Coupon management, Review moderation queue, Return dispute overrides, Support Ticket desk, configurable `tax_percent` & `return_window_days`, Commission CSV export, and immutable `AdminAuditLog` change tracking.
+
 ---
 
 ## 2. Technology Stack
 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
-| **Backend Framework** | Python 3.12+ / Django 5.2 LTS | Server-rendered MVC/MVT, ORM, Auth, CSRF, Forms |
+| **Backend Framework** | Python 3.12+ / Django 5.2 LTS | Server-rendered MVT, ORM, Auth, CSRF, Forms |
 | **Database** | SQLite (`db.sqlite3`) | Local relational database with WAL mode & 20s busy timeout |
-| **Frontend UI** | Django Templates + Bootstrap 5.3 + Vanilla JS | Responsive marketplace, customer, seller, and admin interfaces |
-| **Analytics** | Chart.js 4.4 | Seller revenue/commission charts & Admin GMV/status charts |
-| **Image Handling** | Pillow | Server-side image upload validation & demo card generation |
+| **Frontend UI** | Django Templates + Bootstrap 5.3.3 + Vanilla JS | Premium Claymorphism UI across marketplace, seller, and admin consoles |
+| **Analytics & Documents** | Chart.js 4.4.3 & ReportLab 5+ | Sales/commission charts, PDF Invoices, and Seller Packing Slips |
+| **Image Handling** | Pillow | Server-side image upload validation & card assets |
 | **Payments** | COD + Simulated Online + Razorpay (UPI ID, QR & Test Mode) | Multi-mode payment handling with NPCI `upi://pay` QR (`qrcode`) & HMAC-SHA256 verification |
-| **Testing** | `pytest` + `pytest-django` | 35 automated tests across all 7 milestones |
+| **Testing** | `pytest` + `pytest-django` | Automated milestone & upgrade integration tests |
 
 ---
 
@@ -45,20 +50,24 @@ erDiagram
     User ||--o| SellerProfile : "owns (1:1)"
     User ||--o| Cart : "has active (1:1)"
     User ||--o{ Order : "places (1:N)"
-    User ||--o{ Review : "writes (1:N)"
+    User ||--o{ WishlistItem : "saves (1:N)"
+    User ||--o{ Notification : "receives (1:N)"
+    User ||--o{ SupportTicket : "opens (1:N)"
     SellerProfile ||--o{ Product : "lists (1:N)"
     SellerProfile ||--o{ SellerOrder : "fulfills (1:N)"
-    Category ||--o{ Category : "parent (self)"
+    SellerProfile ||--o{ Coupon : "scopes (1:N)"
+    SellerProfile ||--o{ SellerLedgerEntry : "earns/debits (1:N)"
     Category ||--o{ Product : "categorizes (1:N)"
-    Product ||--o{ ProductImage : "has gallery (1:N)"
-    Product ||--o{ CartItem : "added to (1:N)"
-    Product ||--o{ OrderItem : "referenced in (1:N)"
+    Product ||--o{ ProductVariant : "offers (1:N)"
+    Product ||--o{ InventoryTransaction : "audits (1:N)"
     Product ||--o{ Review : "receives (1:N)"
-    Cart ||--o{ CartItem : "contains (1:N)"
     Order ||--o{ SellerOrder : "splits into (1:N)"
     Order ||--o{ Payment : "paid via (1:N)"
     SellerOrder ||--o{ OrderItem : "contains (1:N)"
+    SellerOrder ||--o{ OrderStatusHistory : "logs (1:N)"
+    SellerOrder ||--o{ ReturnRequest : "receives (1:N)"
     SellerOrder ||--o| Shipment : "shipped via (1:1)"
+    ReturnRequest ||--o| RefundRecord : "settles via (1:1)"
 ```
 
 ---
@@ -168,7 +177,7 @@ Open `http://127.0.0.1:8000/` in your browser.
 
 ## 8. Running the Automated Test Suite
 
-Execute all 35 automated tests across all 7 milestones using `pytest`:
+Execute the automated test suite (`tests/test_milestone*.py` and `tests/test_professional_upgrade.py`) using `pytest`:
 
 ```powershell
 .\.venv\Scripts\pytest.exe -v

@@ -65,3 +65,19 @@
 - **QA & Automated Testing**:
   - Verified all preserved JavaScript/Chart.js/Razorpay identifiers, CSRF tokens, URL tags, and form field names.
   - Executed `manage.py check` (`0 issues`) and `pytest -v` (`36 passed in 81.72s`).
+
+## Phase 8 — Professional Marketplace Upgrade (Completed)
+- **Schema & Migrations (`0002_*` across all 7 apps)**:
+  - `apps/core`: Extended `PlatformSetting` (`tax_percent`, `return_window_days`); added `Notification`, `AdminAuditLog`, `SupportTicket`, `TicketMessage`, and `validate_support_attachment`.
+  - `apps/accounts`: Added `SellerProfile.commission_rate_override`, `low_stock_threshold`, and `effective_commission_rate`.
+  - `apps/catalog`: Added `Product.specifications` & `low_stock_threshold`, `ProductVariant`, `InventoryTransaction`, `WishlistItem`, and extended `Review` (`image`, `seller_response`, `is_reported`, `is_approved`).
+  - `apps/cart`: Extended `CartItem` with nullable `variant` FK and conditional unique constraints (`unique_cart_product`, `unique_cart_product_variant`).
+  - `apps/orders`: Added `Coupon`, `CouponUsage`, `OrderStatusHistory`, `ReturnRequest`; extended `Order` (`coupon`, `tax_total`), `SellerOrder` (`PACKED`, `OUT_FOR_DELIVERY`, `COMPLETED`, `discount_amount`, `tax_amount`, `refunded_amount`), and `OrderItem` (`variant`, `returned_quantity`).
+  - `apps/shipping`: Added `OUT_FOR_DELIVERY`, `tracking_url`, and `estimated_delivery_date` on `Shipment`.
+  - `apps/payments`: Added `RefundRecord` and double-entry `SellerLedgerEntry` (`PENDING` vs `AVAILABLE`, `SALE_CREDIT`, `REFUND_DEBIT`).
+- **Services & Business Logic**:
+  - Built `NotificationService`, `AuditService`, `InventoryService`, `ComparisonService`, `WishlistService`, `CouponService`, `ReturnService`, and upgraded `CheckoutService`, `OrderStatusService`, and `CartService`.
+  - Created ReportLab PDF generators in `apps/orders/invoices.py` for Customer Invoices and Seller Packing Slips, plus Seller Sales & Admin Commission CSV exports.
+- **Claymorphism Templates & QA**:
+  - Updated navigation, product cards, catalog search/detail, cart/checkout, order details, seller workspace (`inventory_ledger.html`, `return_list.html`, `finances.html`), and admin governance console (`coupons.html`, `reviews.html`, `returns.html`, `tickets.html`, `ticket_detail.html`, `audit_logs.html`).
+  - Added end-to-end automated integration tests in `tests/test_professional_upgrade.py`.

@@ -54,11 +54,23 @@
                 </div>
 
                 <div class="mb-3">
+                    <label class="form-label small fw-semibold">Minimum Customer Rating</label>
+                    <select name="min_rating" class="form-select form-select-sm">
+                        <option value="">Any Rating</option>
+                        <option value="4" {% if min_rating == '4' %}selected{% endif %}>4 Stars &amp; Up</option>
+                        <option value="3" {% if min_rating == '3' %}selected{% endif %}>3 Stars &amp; Up</option>
+                        <option value="2" {% if min_rating == '2' %}selected{% endif %}>2 Stars &amp; Up</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
                     <label class="form-label small fw-semibold">Sort By</label>
                     <select name="sort" class="form-select form-select-sm">
                         <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
                         <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
                         <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+                        <option value="popularity" {% if sort_by == 'popularity' %}selected{% endif %}>Most Popular</option>
                         <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
                     </select>
                 </div>
@@ -96,7 +108,7 @@
                 </h1>
                 <p class="text-muted small mb-0">Showing {{ page_obj.paginator.count }} verified marketplace listing(s)</p>
             </div>
-            {% if selected_category or selected_seller or query or in_stock_only or min_price or max_price %}
+            {% if selected_category or selected_seller or query or in_stock_only or min_price or max_price or min_rating or sort_by != 'newest' %}
                 <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-x-circle me-1"></i>Clear Filters
                 </a>
@@ -117,7 +129,7 @@
                     <ul class="pagination justify-content-center gap-2">
                         {% if page_obj.has_previous %}
                             <li class="page-item">
-                                <a class="page-link rounded-pill px-3" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ selected_category.slug|default:'' }}&seller={{ selected_seller.slug|default:'' }}&sort={{ sort_by }}">&larr; Previous</a>
+                                <a class="page-link rounded-pill px-3" href="?page={{ page_obj.previous_page_number }}{% if base_querystring %}&{{ base_querystring }}{% endif %}">&larr; Previous</a>
                             </li>
                         {% endif %}
                         <li class="page-item active">
@@ -125,7 +137,7 @@
                         </li>
                         {% if page_obj.has_next %}
                             <li class="page-item">
-                                <a class="page-link rounded-pill px-3" href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ selected_category.slug|default:'' }}&seller={{ selected_seller.slug|default:'' }}&sort={{ sort_by }}">Next &rarr;</a>
+                                <a class="page-link rounded-pill px-3" href="?page={{ page_obj.next_page_number }}{% if base_querystring %}&{{ base_querystring }}{% endif %}">Next &rarr;</a>
                             </li>
                         {% endif %}
                     </ul>

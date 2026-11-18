@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Request Return — MultiCart{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="mc-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h1 class="h4 fw-bold mb-1">Request Item Return</h1>
+                    <p class="text-muted small mb-0">Seller Order {{ order_item.seller_order.seller_order_number }} &bull; {{ order_item.seller_order.seller.store_name }}</p>
+                </div>
+                <a href="{% url 'orders:customer_order_detail' order_item.seller_order.order.order_number %}" class="btn btn-outline-secondary btn-sm">
+                    &larr; Back to Order
+                </a>
+            </div>
+
+            <div class="mc-clay-inset p-3 mb-4">
+                <div class="fw-bold">{{ order_item.product_name_snapshot }}</div>
+                {% if order_item.variant_name_snapshot %}
+                    <div class="small text-muted">Variant: {{ order_item.variant_name_snapshot }}</div>
+                {% endif %}
+                <div class="small text-secondary mt-1">
+                    Unit Price: <strong>{{ currency_symbol }}{{ order_item.unit_price }}</strong> &bull;
+                    Eligible Quantity: <strong>{{ order_item.returnable_quantity }}</strong>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Quantity to Return</label>
+                    <input type="number" name="quantity" class="form-control" min="1" max="{{ order_item.returnable_quantity }}" value="1" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Return Reason</label>
+                    <select name="reason" class="form-select" required>
+                        {% for val, label in reason_choices %}
+                            <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Additional Details</label>
+                    <textarea name="description" rows="3" class="form-control" placeholder="Describe the issue or condition..." required></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Optional Photo / Proof</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-send me-1"></i>Submit Return Request
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

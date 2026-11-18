@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket {{ ticket.ticket_number }} — MultiCart Support{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'core:support_ticket_list' %}">My Tickets</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ ticket.ticket_number }}</li>
+            </ol>
+        </nav>
+        <h1 class="h4 fw-bold mb-1">{{ ticket.subject }}</h1>
+        <p class="text-muted small mb-0">
+            {{ ticket.get_category_display }} &bull; Opened {{ ticket.created_at|date:"M d, Y H:i" }}
+            {% if ticket.order %} &bull; Order {{ ticket.order.order_number }}{% endif %}
+            {% if ticket.seller_order %} &bull; Sub-order {{ ticket.seller_order.seller_order_number }}{% endif %}
+        </p>
+    </div>
+    <span class="badge badge-status-{{ ticket.status }} fs-6 px-3 py-2">{{ ticket.get_status_display }}</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Initial Ticket Description -->
+        <div class="mc-card p-4 mb-4">
+            <div class="small fw-bold text-muted text-uppercase mb-2">Original Issue Description</div>
+            <p class="mb-2">{{ ticket.description|linebreaksbr }}</p>
+            {% if ticket.attachment %}
+                <a href="{{ ticket.attachment.url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm mt-2">
+                    <i class="bi bi-paperclip me-1"></i>View Attachment
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Conversation Thread -->
+        <div class="mc-card p-4">
+            <h5 class="h6 fw-bold mb-3">Conversation Thread</h5>
+            {% if ticket.messages.all %}
+                <div class="d-grid gap-3">
+                    {% for msg in ticket.messages.all %}
+                        <div class="mc-clay-inset p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1 small">
+                                <span class="fw-bold text-dark">
+                                    {{ msg.sender.full_name }}
+                                    <span class="badge bg-light text-secondary border ms-1">{{ msg.sender.get_role_display }}</span>
+                                </span>
+                                <span class="text-muted">{{ msg.created_at|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <p class="small text-secondary mb-1">{{ msg.message|linebreaksbr }}</p>
+                            {% if msg.attachment %}
+                                <a href="{{ msg.attachment.url }}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none">
+                                    <i class="bi bi-paperclip me-1"></i>Attachment
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No replies posted yet. Our marketplace support team will reply here soon.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="mc-card p-4">
+            <h5 class="h6 fw-bold mb-3">Post a Reply</h5>
+            {% if ticket.status != 'CLOSED' %}
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ reply_form.message.label }}</label>
+                        {{ reply_form.message }}
+                        {% if reply_form.message.errors %}<div class="text-danger small mt-1">{{ reply_form.message.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ reply_form.attachment.label }} (Optional)</label>
+                        {{ reply_form.attachment }}
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-reply-fill me-1"></i>Send Reply
+                    </button>
+                </form>
+            {% else %}
+                <div class="alert mc-alert alert-secondary small mb-0">
+                    This support ticket has been closed. Please open a new ticket if you need further assistance.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

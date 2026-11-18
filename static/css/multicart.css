@@ -599,7 +599,10 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .badge-status-APPROVED,
 .badge-status-COMPLETED,
 .badge-status-DELIVERED,
-.badge-status-SUCCESS {
+.badge-status-SUCCESS,
+.badge-status-RESOLVED,
+.badge-status-REFUNDED,
+.badge-status-PROCESSED {
     background-color: var(--mc-mint);
     color: #134E3A;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
@@ -609,7 +612,11 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .badge-status-PENDING_PAYMENT,
 .badge-status-NEW,
 .badge-status-INITIATED,
-.badge-status-PARTIALLY_FULFILLED {
+.badge-status-PARTIALLY_FULFILLED,
+.badge-status-REQUESTED,
+.badge-status-OPEN,
+.badge-status-WAITING_FOR_CUSTOMER,
+.badge-status-REFUND_PENDING {
     background-color: var(--mc-peach);
     color: #6B2D16;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
@@ -617,11 +624,22 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 
 .badge-status-ACCEPTED,
 .badge-status-PROCESSING,
+.badge-status-PACKED,
 .badge-status-PLACED,
 .badge-status-SHIPPED,
-.badge-status-IN_TRANSIT {
+.badge-status-OUT_FOR_DELIVERY,
+.badge-status-IN_TRANSIT,
+.badge-status-RETURN_IN_TRANSIT,
+.badge-status-RECEIVED,
+.badge-status-IN_PROGRESS {
     background-color: var(--mc-pale-blue);
     color: #1C3D7A;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.badge-status-CLOSED {
+    background-color: var(--mc-lavender-soft);
+    color: var(--mc-navy);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
 }
 
@@ -633,6 +651,38 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
     background-color: #F6D2D2;
     color: #7F1D1D;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* Order Timeline & Comparison Utilities */
+.mc-timeline {
+    position: relative;
+    padding-left: 1.5rem;
+    border-left: 2px solid var(--mc-pale-blue);
+}
+
+.mc-timeline-item {
+    position: relative;
+    padding-bottom: 0.9rem;
+}
+
+.mc-timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.mc-timeline-dot {
+    position: absolute;
+    left: -1.88rem;
+    top: 0.25rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--mc-soft-blue);
+    border: 2px solid var(--mc-surface-pure);
+    box-shadow: 0 2px 5px rgba(36, 50, 74, 0.16);
+}
+
+.mc-compare-diff-row td {
+    background-color: var(--mc-peach-soft) !important;
 }
 
 /* ==========================================================================

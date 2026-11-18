@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Products — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-lavender">
+            <i class="bi bi-arrow-left-right"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">Side-by-Side Product Comparison</h1>
+            <p class="text-muted small mb-0">
+                Compare up to {{ matrix.max_items }} marketplace products side by side. Differing specifications are highlighted automatically.
+            </p>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Browse Products
+        </a>
+        {% if matrix.products %}
+            <form action="{% url 'catalog:compare_clear' %}" method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash me-1"></i>Clear All
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if matrix.products %}
+    <div class="mc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 190px; min-width: 170px;">Feature / Spec</th>
+                        {% for p in matrix.products %}
+                            <th style="min-width: 220px;">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <a href="{% url 'catalog:product_detail' p.slug %}" class="fw-bold text-dark text-decoration-none">{{ p.name }}</a>
+                                    <form action="{% url 'catalog:compare_remove' p.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-link btn-sm text-danger p-0" title="Remove from comparison">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                {% if p.image %}
+                                    <img src="{{ p.image.url }}" alt="{{ p.name }}" class="rounded-3 border mb-2" style="height: 110px; width: 100%; object-fit: cover;">
+                                {% endif %}
+                                <div>
+                                    {% if p.is_purchasable %}
+                                        <form action="/cart/add/{{ p.id }}/" method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                                <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <button class="btn btn-outline-secondary btn-sm w-100" disabled>Unavailable</button>
+                                    {% endif %}
+                                </div>
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th class="text-muted small">Price</th>
+                        {% for p in matrix.products %}
+                            <td class="fw-bold fs-5" style="color: var(--mc-navy);">{{ currency_symbol }}{{ p.price }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th class="text-muted small">Seller</th>
+                        {% for p in matrix.products %}
+                            <td>
+                                <a href="{% url 'catalog:seller_storefront' p.seller.slug %}" class="mc-seller-chip">
+                                    <i class="bi bi-shop"></i>{{ p.seller.store_name }}
+                                </a>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th class="text-muted small">Category</th>
+                        {% for p in matrix.products %}
+                            <td class="small">{{ p.category.name }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th class="text-muted small">Customer Rating</th>
+                        {% for p in matrix.products %}
+                            <td class="small">
+                                {% if p.review_count > 0 %}
+                                    <span class="badge" style="background: var(--mc-peach-soft); color: #7C2D12;">
+                                        <i class="bi bi-star-fill text-warning me-1"></i>{{ p.average_rating }} ({{ p.review_count }})
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">No reviews yet</span>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th class="text-muted small">Availability</th>
+                        {% for p in matrix.products %}
+                            <td class="small">
+                                {% with avail=p.total_available_stock %}
+                                    {% if avail > 0 %}
+                                        <span class="badge badge-status-APPROVED">{{ avail }} in stock</span>
+                                    {% else %}
+                                        <span class="badge badge-status-CANCELLED">Out of stock</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% if matrix.spec_rows %}
+                        <tr>
+                            <td colspan="{{ matrix.count|add:1 }}" class="small fw-bold text-uppercase text-muted" style="background: var(--mc-bg-secondary);">
+                                Technical Specifications {% if matrix.count > 1 %}<span class="fw-normal text-secondary ms-1">(Differences highlighted)</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% for row in matrix.spec_rows %}
+                            <tr class="{% if row.is_different %}mc-compare-diff-row{% endif %}">
+                                <th class="small text-dark">
+                                    {{ row.attribute }}
+                                    {% if row.is_different %}
+                                        <span class="badge bg-warning text-dark ms-1" style="font-size: 0.65rem;">Differs</span>
+                                    {% endif %}
+                                </th>
+                                {% for val in row.values %}
+                                    <td class="small">{{ val }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <span class="mc-icon-clay mc-icon-lavender mb-3" style="width: 68px; height: 68px; font-size: 1.75rem;">
+            <i class="bi bi-arrow-left-right"></i>
+        </span>
+        <h4 class="fw-bold">No Products Selected for Comparison</h4>
+        <p class="text-muted small mb-4">Click the compare icon on up to {{ matrix.max_items }} marketplace products to evaluate prices, ratings, and specs side by side.</p>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-primary px-4">Explore Marketplace</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -29,10 +29,10 @@
                         <thead>
                             <tr>
                                 <th>Store Name</th>
-                                <th>Owner</th>
-                                <th>Contact</th>
+                                <th>Owner &amp; Contact</th>
+                                <th>Performance</th>
+                                <th>Commission Rate</th>
                                 <th>Status</th>
-                                <th>Created</th>
                                 <th class="text-end">Governance Actions</th>
                             </tr>
                         </thead>
@@ -43,10 +43,23 @@
                                         <div class="fw-bold">{{ seller.store_name }}</div>
                                         <div class="small text-muted">Slug: {{ seller.slug }}</div>
                                     </td>
-                                    <td>{{ seller.user.full_name }}<div class="small text-muted">@{{ seller.user.username }}</div></td>
-                                    <td class="small">{{ seller.user.email }}<br>{{ seller.phone }}</td>
+                                    <td class="small">
+                                        <div class="fw-semibold">{{ seller.user.full_name }} (@{{ seller.user.username }})</div>
+                                        <div class="text-muted">{{ seller.user.email }} &bull; {{ seller.phone }}</div>
+                                    </td>
+                                    <td class="small">
+                                        <div><strong>{{ seller.product_count }}</strong> products &bull; <strong>{{ seller.order_count }}</strong> orders</div>
+                                        <div class="text-muted">GMV: {{ currency_symbol }}{{ seller.total_sales|default:"0.00" }}</div>
+                                    </td>
+                                    <td>
+                                        <form action="{% url 'dashboard:admin_seller_commission_override' seller.id %}" method="post" class="d-flex align-items-center gap-1">
+                                            {% csrf_token %}
+                                            <input type="number" step="0.01" min="0" max="50" name="commission_rate_override" value="{{ seller.commission_rate_override|default:'' }}" placeholder="{{ seller.effective_commission_rate }}%" class="form-control form-control-sm" style="width: 82px;">
+                                            <button type="submit" class="btn btn-outline-primary btn-sm" title="Save Override (blank = default)">Set %</button>
+                                        </form>
+                                        <div class="text-muted" style="font-size: 0.72rem;">Effective: {{ seller.effective_commission_rate }}%</div>
+                                    </td>
                                     <td><span class="badge badge-status-{{ seller.approval_status }}">{{ seller.get_approval_status_display }}</span></td>
-                                    <td class="small text-muted">{{ seller.created_at|date:"M d, Y" }}</td>
                                     <td class="text-end text-nowrap">
                                         {% if seller.approval_status != 'APPROVED' %}
                                             <form action="{% url 'dashboard:admin_seller_action' seller.id %}" method="post" class="d-inline">

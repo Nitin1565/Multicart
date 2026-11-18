@@ -86,6 +86,37 @@
             </div>
         </div>
 
+        <!-- Operational Alerts Row: Refunds, Open Returns & Support Tickets -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="mc-card p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Processed Refunds</div>
+                        <div class="fs-4 fw-bold text-danger">{{ currency_symbol }}{{ total_refunds }}</div>
+                    </div>
+                    <a href="{% url 'dashboard:admin_orders' %}" class="btn btn-outline-secondary btn-sm">Inspect</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mc-card p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Open Returns</div>
+                        <div class="fs-4 fw-bold">{{ open_returns_count }}</div>
+                    </div>
+                    <a href="{% url 'dashboard:admin_returns' %}" class="btn btn-outline-primary btn-sm">Manage Returns</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mc-card p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Open Support Tickets</div>
+                        <div class="fs-4 fw-bold">{{ open_tickets_count }}</div>
+                    </div>
+                    <a href="{% url 'dashboard:admin_tickets' %}" class="btn btn-outline-primary btn-sm">Support Desk</a>
+                </div>
+            </div>
+        </div>
+
         <!-- Chart.js Analytics Row -->
         <div class="row g-4 mb-4">
             <div class="col-xl-7">

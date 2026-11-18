@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Support Tickets &amp; Disputes — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-blue">
+            <i class="bi bi-life-preserver"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">Customer Support &amp; Order Disputes</h1>
+            <p class="text-muted small mb-0">Track order issues, return disputes, payment inquiries, and administrator responses.</p>
+        </div>
+    </div>
+    <a href="{% url 'core:support_ticket_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>New Support Ticket
+    </a>
+</div>
+
+{% if tickets %}
+    <div class="mc-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Ticket #</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tickets %}
+                        <tr>
+                            <td class="fw-bold">{{ t.ticket_number }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ t.subject }}</div>
+                                {% if t.order %}
+                                    <div class="small text-muted">Order: {{ t.order.order_number }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ t.get_category_display }}</td>
+                            <td><span class="badge badge-status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+                            <td class="small text-muted">{{ t.updated_at|date:"M d, Y H:i" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'core:support_ticket_detail' t.ticket_number %}" class="btn btn-outline-primary btn-sm">
+                                    View Thread &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <span class="mc-icon-clay mc-icon-lavender mb-3" style="width: 68px; height: 68px; font-size: 1.75rem;">
+            <i class="bi bi-chat-dots"></i>
+        </span>
+        <h4 class="fw-bold">No Support Tickets Yet</h4>
+        <p class="text-muted small mb-4">Need assistance with an order, shipment, payment, or return? Open a ticket anytime.</p>
+        <a href="{% url 'core:support_ticket_create' %}" class="btn btn-primary px-4">Create Support Ticket</a>
+    </div>
+{% endif %}
+{% endblock %}

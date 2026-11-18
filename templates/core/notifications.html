@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-blue">
+            <i class="bi bi-bell-fill"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">Notification Center</h1>
+            <p class="text-muted small mb-0">{{ unread_count }} unread marketplace alert{{ unread_count|pluralize }}</p>
+        </div>
+    </div>
+    {% if unread_count > 0 %}
+        <form action="{% url 'core:notification_mark_all_read' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-check2-all me-1"></i>Mark All as Read
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+{% if notifications %}
+    <div class="d-grid gap-3">
+        {% for n in notifications %}
+            <div class="mc-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3 {% if not n.is_read %}border-start border-4 border-primary{% endif %}">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-light text-secondary border">{{ n.get_category_display }}</span>
+                        {% if not n.is_read %}
+                            <span class="badge badge-status-PENDING">Unread</span>
+                        {% endif %}
+                        <span class="small text-muted">{{ n.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ n.title }}</h6>
+                    <p class="small text-secondary mb-0">{{ n.message }}</p>
+                </div>
+
+                <div class="d-flex gap-2 align-items-center">
+                    {% if n.target_url %}
+                        <form action="{% url 'core:notification_mark_read' n.id %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="follow" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm">Open &rarr;</button>
+                        </form>
+                    {% elif not n.is_read %}
+                        <form action="{% url 'core:notification_mark_read' n.id %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Mark Read</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <span class="mc-icon-clay mc-icon-lavender mb-3" style="width: 64px; height: 64px; font-size: 1.6rem;">
+            <i class="bi bi-bell-slash"></i>
+        </span>
+        <h5 class="fw-bold">You're All Caught Up</h5>
+        <p class="text-muted small mb-0">Order updates, return resolutions, price-drop alerts, and support replies will appear here.</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -19,9 +19,14 @@
                 <h1 class="h3 fw-bold mb-0">Fulfillment: {{ seller_order.seller_order_number }}</h1>
                 <p class="text-muted small mb-0">Parent Order Ref: {{ seller_order.order.order_number }} &bull; Placed {{ seller_order.created_at|date:"M d, Y H:i" }}</p>
             </div>
-            <span class="badge badge-status-{{ seller_order.status }} fs-5 px-3 py-2">
-                {{ seller_order.get_status_display }}
-            </span>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{% url 'orders:seller_packing_slip_pdf' seller_order.seller_order_number %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Packing Slip PDF
+                </a>
+                <span class="badge badge-status-{{ seller_order.status }} fs-5 px-3 py-2">
+                    {{ seller_order.get_status_display }}
+                </span>
+            </div>
         </div>
 
         <div class="row g-4">
@@ -82,6 +87,14 @@
                             <label class="form-label small fw-semibold">Tracking Number / AWB</label>
                             <input type="text" name="tracking_number" value="{{ seller_order.shipment.tracking_number|default:'' }}" class="form-control" placeholder="e.g. BD9988776655IN">
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Carrier Tracking URL (Optional)</label>
+                            <input type="url" name="tracking_url" value="{{ seller_order.shipment.tracking_url|default:'' }}" class="form-control" placeholder="https://courier.example/track/...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Estimated Delivery Date</label>
+                            <input type="date" name="estimated_delivery_date" value="{{ seller_order.shipment.estimated_delivery_date|date:'Y-m-d'|default:'' }}" class="form-control">
+                        </div>
                         <div class="col-12">
                             <label class="form-label small fw-semibold">Shipment Notes</label>
                             <input type="text" name="notes" value="{{ seller_order.shipment.notes|default:'' }}" class="form-control" placeholder="Dispatched from warehouse...">
@@ -93,6 +106,26 @@
                         </div>
                     </form>
                 </div>
+
+                {% if seller_order.status_history.all %}
+                    <div class="mc-card p-4 mt-4">
+                        <h5 class="h6 fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Fulfillment Timeline</h5>
+                        <div class="mc-timeline small">
+                            {% for entry in seller_order.status_history.all %}
+                                <div class="mc-timeline-item">
+                                    <span class="mc-timeline-dot"></span>
+                                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                                        <span>
+                                            <span class="badge badge-status-{{ entry.new_status }}">{{ entry.new_status }}</span>
+                                            {% if entry.note %}<span class="text-secondary ms-1">{{ entry.note }}</span>{% endif %}
+                                        </span>
+                                        <span class="text-muted">{{ entry.created_at|date:"M d, Y H:i" }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
             </div>
 
             <!-- Right Column: Workflow Actions & Commission Breakdown -->
@@ -120,6 +153,16 @@
                             <div class="mb-3">
                                 <label class="form-label small fw-semibold">Tracking Number (Required for SHIPPED)</label>
                                 <input type="text" name="tracking_number" value="{{ seller_order.shipment.tracking_number|default:'' }}" class="form-control form-control-sm" placeholder="Enter tracking ID">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Tracking URL (Optional)</label>
+                                <input type="url" name="tracking_url" value="{{ seller_order.shipment.tracking_url|default:'' }}" class="form-control form-control-sm" placeholder="https://...">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Estimated Delivery Date (Optional)</label>
+                                <input type="date" name="estimated_delivery_date" value="{{ seller_order.shipment.estimated_delivery_date|date:'Y-m-d'|default:'' }}" class="form-control form-control-sm">
                             </div>
 
                             <div class="mb-3">

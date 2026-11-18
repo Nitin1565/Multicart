@@ -127,10 +127,16 @@
                             </div>
                             {% for line in group.items %}
                                 <div class="d-flex justify-content-between small text-muted py-1">
-                                    <span>{{ line.quantity }} &times; {{ line.product.name }}</span>
+                                    <span>{{ line.quantity }} &times; {{ line.product.name }}{% if line.variant %} ({{ line.variant.name }}){% endif %}</span>
                                     <span class="fw-semibold text-dark">{{ currency_symbol }}{{ line.line_total }}</span>
                                 </div>
                             {% endfor %}
+                            {% if group.discount_amount > 0 %}
+                                <div class="d-flex justify-content-between small text-success pt-1">
+                                    <span>Coupon Share</span>
+                                    <span>-{{ currency_symbol }}{{ group.discount_amount }}</span>
+                                </div>
+                            {% endif %}
                         </div>
                     {% endfor %}
                 </div>
@@ -140,6 +146,12 @@
                         <span class="text-muted">Items Subtotal ({{ summary.total_items }} item{{ summary.total_items|pluralize }})</span>
                         <span class="fw-semibold">{{ currency_symbol }}{{ summary.subtotal }}</span>
                     </div>
+                    {% if summary.applied_coupon and summary.discount_total > 0 %}
+                        <div class="d-flex justify-content-between small mb-2 text-success">
+                            <span>Coupon ({{ summary.applied_coupon.code }})</span>
+                            <span class="fw-semibold">-{{ currency_symbol }}{{ summary.discount_total }}</span>
+                        </div>
+                    {% endif %}
                     <div class="d-flex justify-content-between small mb-2">
                         <span class="text-muted">Shipping Total</span>
                         <span class="fw-semibold">
@@ -150,6 +162,12 @@
                             {% endif %}
                         </span>
                     </div>
+                    {% if summary.tax_total > 0 %}
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted">Estimated Tax</span>
+                            <span class="fw-semibold">{{ currency_symbol }}{{ summary.tax_total }}</span>
+                        </div>
+                    {% endif %}
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top border-dark border-opacity-10 mb-4">
                         <span class="fw-bold fs-5">Parent Grand Total</span>
                         <span class="fw-bold fs-4" style="color: var(--mc-navy);">{{ currency_symbol }}{{ summary.grand_total }}</span>

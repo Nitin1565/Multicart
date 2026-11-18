@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist — MultiCart{% endblock %}
+
+{% block content %}
+<div class="mc-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <span class="mc-icon-clay mc-icon-peach">
+            <i class="bi bi-heart-fill"></i>
+        </span>
+        <div>
+            <h1 class="h3 fw-bold mb-1">Saved Wishlist &amp; Price Alerts</h1>
+            <p class="text-muted small mb-0">Organize saved items across lists, spot price drops, and move products directly to your cart.</p>
+        </div>
+    </div>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-grid-1x2 me-1"></i>Explore Products
+    </a>
+</div>
+
+{% if list_names %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{% url 'catalog:wishlist' %}" class="btn btn-sm {% if not list_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            All Lists
+        </a>
+        {% for lname in list_names %}
+            <a href="{% url 'catalog:wishlist' %}?list={{ lname|urlencode }}" class="btn btn-sm {% if list_filter == lname %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                {{ lname }}
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if wishlist_items %}
+    <div class="row g-4">
+        {% for item in wishlist_items %}
+            <div class="col-sm-6 col-lg-4">
+                <div class="mc-card h-100 d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-light text-secondary border">{{ item.list_name }}</span>
+                        <form action="{% url 'catalog:wishlist_toggle' item.product.id %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="list_name" value="{{ item.list_name }}">
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">
+                                <i class="bi bi-trash me-1"></i>Remove
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="d-flex gap-3 mb-3">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="rounded-3 border flex-shrink-0" style="width: 78px; height: 78px; object-fit: cover;">
+                        {% endif %}
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                <a href="{% url 'catalog:product_detail' item.product.slug %}" class="text-dark text-decoration-none">{{ item.product.name }}</a>
+                            </h6>
+                            <div class="small text-muted mb-1">{{ item.product.seller.store_name }}</div>
+                            <div class="fw-bold" style="color: var(--mc-navy);">{{ currency_symbol }}{{ item.product.price }}</div>
+                            {% if item.has_price_dropped %}
+                                <span class="badge badge-status-APPROVED mt-1">
+                                    Price Dropped from {{ currency_symbol }}{{ item.price_at_addition }}!
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top border-dark border-opacity-10 d-flex justify-content-between align-items-center gap-2">
+                        <span class="small">
+                            {% if item.product.is_purchasable %}
+                                <span class="text-success fw-semibold">In Stock ({{ item.product.total_available_stock }})</span>
+                            {% else %}
+                                <span class="text-danger fw-semibold">Unavailable</span>
+                            {% endif %}
+                        </span>
+                        <form action="{% url 'catalog:wishlist_move_to_cart' item.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm" {% if not item.product.is_purchasable %}disabled{% endif %}>
+                                <i class="bi bi-cart-plus me-1"></i>Move to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="mc-card p-5 text-center">
+        <span class="mc-icon-clay mc-icon-peach mb-3" style="width: 68px; height: 68px; font-size: 1.75rem;">
+            <i class="bi bi-heart"></i>
+        </span>
+        <h4 class="fw-bold">Your Wishlist is Empty</h4>
+        <p class="text-muted small mb-4">Save favorite products while browsing to track price drops and restock updates automatically.</p>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-primary px-4">Discover Products</a>
+    </div>
+{% endif %}
+{% endblock %}

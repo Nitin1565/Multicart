@@ -70,9 +70,12 @@
                                                 <a href="{% url 'catalog:product_detail' line.product.slug %}" class="text-dark text-decoration-none">
                                                     {{ line.product.name }}
                                                 </a>
+                                                {% if line.variant %}
+                                                    <span class="badge bg-light text-secondary border ms-1">{{ line.variant.name }}</span>
+                                                {% endif %}
                                             </div>
                                             <div class="small text-muted">
-                                                Unit Price: {{ currency_symbol }}{{ line.unit_price }} &bull; Stock: {{ line.product.stock }}
+                                                Unit Price: {{ currency_symbol }}{{ line.unit_price }} &bull; Stock: {{ line.available_stock }}
                                             </div>
                                             {% if not line.is_valid %}
                                                 {% for err in line.errors %}
@@ -85,7 +88,7 @@
                                     <div class="col-6 col-sm-3">
                                         <form action="{% url 'cart:cart_update' line.cart_item.id %}" method="post" class="d-flex align-items-center gap-1">
                                             {% csrf_token %}
-                                            <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ line.product.stock }}" class="form-control form-control-sm text-center fw-bold" style="width: 68px;">
+                                            <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ line.available_stock }}" class="form-control form-control-sm text-center fw-bold" style="width: 68px;">
                                             <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
                                         </form>
                                     </div>
@@ -128,6 +131,12 @@
                     <span class="text-muted">Items ({{ summary.total_items }}) across {{ summary.seller_count }} Seller(s)</span>
                     <span class="fw-semibold">{{ currency_symbol }}{{ summary.subtotal }}</span>
                 </div>
+                {% if summary.applied_coupon and summary.discount_total > 0 %}
+                    <div class="d-flex justify-content-between small mb-2 text-success">
+                        <span>Coupon ({{ summary.applied_coupon.code }})</span>
+                        <span class="fw-semibold">-{{ currency_symbol }}{{ summary.discount_total }}</span>
+                    </div>
+                {% endif %}
                 <div class="d-flex justify-content-between small mb-2">
                     <span class="text-muted">Combined Shipping</span>
                     <span class="fw-semibold">
@@ -138,7 +147,36 @@
                         {% endif %}
                     </span>
                 </div>
+                {% if summary.tax_total > 0 %}
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Estimated Tax</span>
+                        <span class="fw-semibold">{{ currency_symbol }}{{ summary.tax_total }}</span>
+                    </div>
+                {% endif %}
                 <hr class="opacity-10">
+
+                <!-- Coupon Code Box -->
+                <div class="mb-3">
+                    {% if summary.coupon_error %}
+                        <div class="alert alert-warning small py-1 px-2 mb-2">{{ summary.coupon_error }}</div>
+                    {% endif %}
+                    {% if summary.applied_coupon %}
+                        <div class="d-flex justify-content-between align-items-center mc-clay-inset px-3 py-2 small">
+                            <span><i class="bi bi-ticket-perforated-fill text-success me-1"></i><strong>{{ summary.applied_coupon.code }}</strong> applied</span>
+                            <form action="{% url 'cart:remove_coupon' %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Remove</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <form action="{% url 'cart:apply_coupon' %}" method="post" class="input-group input-group-sm">
+                            {% csrf_token %}
+                            <input type="text" name="coupon_code" class="form-control" placeholder="Promo / Coupon code">
+                            <button type="submit" class="btn btn-outline-primary">Apply</button>
+                        </form>
+                    {% endif %}
+                </div>
+
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <span class="fw-bold fs-5">Parent Order Total</span>
                     <span class="fw-bold fs-4" style="color: var(--mc-navy);">{{ currency_symbol }}{{ summary.grand_total }}</span>
