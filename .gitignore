@@ -19,6 +19,11 @@ db.sqlite3-wal
 /staticfiles/
 /media/products/*
 !/media/products/.gitkeep
+/media/tradeins/*
+/media/tradein_inspections/*
+/media/returns/*
+/media/reviews/*
+/media/tickets/*
 
 # Environment variables
 .env
