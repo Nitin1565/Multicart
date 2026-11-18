@@ -20,6 +20,9 @@
                 <a href="{% url 'catalog:seller_product_create' %}" class="btn btn-primary btn-sm">
                     <i class="bi bi-plus-lg me-1"></i>Add Product
                 </a>
+                <a href="{% url 'groupbuy:seller_campaign_create' %}" class="btn btn-clay-accent btn-sm">
+                    <i class="bi bi-people-fill me-1"></i>Create Group Deal
+                </a>
                 <a href="{% url 'orders:seller_order_list' %}" class="btn btn-outline-primary btn-sm">
                     <i class="bi bi-receipt me-1"></i>Incoming Orders ({{ total_orders }})
                 </a>

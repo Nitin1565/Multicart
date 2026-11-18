@@ -102,6 +102,24 @@
                 </div>
             </div>
 
+            {% if active_group_campaign %}
+                <div class="mc-card mc-clay-pastel-lavender p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="fw-bold small text-dark">
+                            <i class="bi bi-people-fill text-primary me-1"></i>
+                            Group Deal Available: Save {{ active_group_campaign.savings_percent }}% ({{ currency_symbol }}{{ active_group_campaign.group_price }}/unit)
+                        </div>
+                        <div class="small text-secondary mt-1">
+                            {{ active_group_campaign.active_commitments_count }} of {{ active_group_campaign.min_participants }} shoppers committed &bull;
+                            Ref {{ currency_symbol }}{{ active_group_campaign.reference_price }}
+                        </div>
+                    </div>
+                    <a href="{% url 'groupbuy:campaign_detail' active_group_campaign.slug %}" class="btn btn-primary btn-sm">
+                        Join Group Deal &amp; Save &rarr;
+                    </a>
+                </div>
+            {% endif %}
+
             {% if product.is_purchasable %}
                 <form action="/cart/add/{{ product.id }}/" method="post" class="row g-3 align-items-end mb-3">
                     {% csrf_token %}

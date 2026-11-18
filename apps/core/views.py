@@ -21,6 +21,7 @@ def home_view(request):
     categories = []
     featured_products = []
     approved_sellers = []
+    active_group_campaigns = []
 
     try:
         approved_sellers = list(
@@ -50,6 +51,33 @@ def home_view(request):
     except (OperationalError, ProgrammingError, ImportError, Exception):
         pass
 
+    try:
+        from apps.groupbuy.models import GroupBuyingCampaign
+        from apps.groupbuy.services import GroupBuyService
+
+        cands = list(
+            GroupBuyingCampaign.objects.filter(
+                status__in=[
+                    GroupBuyingCampaign.Status.SCHEDULED,
+                    GroupBuyingCampaign.Status.ACTIVE,
+                    GroupBuyingCampaign.Status.PAYMENT_PENDING,
+                ]
+            )
+            .select_related("product", "seller")
+            .order_by("-created_at")[:6]
+        )
+        for camp in cands:
+            synced = GroupBuyService.evaluate_campaign_timers(camp)
+            if synced.status in {
+                GroupBuyingCampaign.Status.ACTIVE,
+                GroupBuyingCampaign.Status.PAYMENT_PENDING,
+            }:
+                active_group_campaigns.append(synced)
+                if len(active_group_campaigns) >= 3:
+                    break
+    except (OperationalError, ProgrammingError, ImportError, Exception):
+        pass
+
     return render(
         request,
         "core/home.html",
@@ -57,6 +85,7 @@ def home_view(request):
             "categories": categories,
             "featured_products": featured_products,
             "approved_sellers": approved_sellers,
+            "active_group_campaigns": active_group_campaigns,
         },
     )
 

@@ -334,10 +334,23 @@ class CommunityGroupBuyingTests(TestCase):
 
         self.client.force_login(self.seller_user)
         self.assertEqual(self.client.get(reverse("groupbuy:seller_campaign_list")).status_code, 200)
+        prefill_res = self.client.get(
+            f"{reverse('groupbuy:seller_campaign_create')}?product={self.product.id}"
+        )
+        self.assertEqual(prefill_res.status_code, 200)
+        self.assertContains(prefill_res, str(self.product.price))
         self.assertEqual(
             self.client.get(reverse("groupbuy:seller_campaign_detail", args=[campaign.id])).status_code,
             200,
         )
+
+        # Active campaign surfaces on product detail & homepage
+        pd_res = self.client.get(reverse("catalog:product_detail", args=[self.product.slug]))
+        self.assertContains(pd_res, "Join Group Deal")
+        self.assertContains(pd_res, str(campaign.group_price))
+
+        home_res = self.client.get(reverse("core:home"))
+        self.assertContains(home_res, campaign.title)
 
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(reverse("groupbuy:admin_campaign_list")).status_code, 200)

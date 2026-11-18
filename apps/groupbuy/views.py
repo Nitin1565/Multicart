@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from apps.catalog.models import Product
 from apps.core.permissions import admin_required, approved_seller_required, customer_required
 from apps.groupbuy.forms import GroupBuyingCampaignForm, GroupBuyPaymentForm
 from apps.groupbuy.models import GroupBuyingCampaign, GroupBuyingParticipation
@@ -277,7 +278,20 @@ def seller_campaign_create_view(request):
             except GroupBuyError as exc:
                 messages.error(request, str(exc))
     else:
-        form = GroupBuyingCampaignForm(seller=seller)
+        initial = {}
+        product_id = request.GET.get("product")
+        if product_id:
+            prod = Product.objects.filter(
+                pk=product_id, seller=seller, is_active=True, is_approved_by_admin=True
+            ).first()
+            if prod:
+                initial = {
+                    "product": prod.id,
+                    "reference_price": prod.price,
+                    "title": f"{prod.name} Group Deal",
+                    "campaign_stock_limit": min(5, max(2, prod.stock)),
+                }
+        form = GroupBuyingCampaignForm(seller=seller, initial=initial)
 
     return render(
         request,

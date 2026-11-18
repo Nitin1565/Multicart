@@ -12,8 +12,11 @@
                 <h1 class="h3 fw-bold mb-1">My Store Catalog &amp; Inventory</h1>
                 <p class="text-muted small mb-0">Manage your own products, pricing, and live inventory for <strong>{{ seller.store_name }}</strong>.</p>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
                 <a href="{% url 'dashboard:seller_overview' %}" class="btn btn-outline-secondary btn-sm">&larr; Overview</a>
+                <a href="{% url 'groupbuy:seller_campaign_list' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-people-fill me-1"></i>My Group Deals
+                </a>
                 <a href="{% url 'catalog:seller_product_create' %}" class="btn btn-primary btn-sm">
                     <i class="bi bi-plus-lg me-1"></i>Add New Product
                 </a>
@@ -84,6 +87,11 @@
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <a href="{% url 'catalog:seller_product_edit' prod.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        {% if prod.is_active and prod.is_approved_by_admin and prod.stock >= 2 %}
+                                            <a href="{% url 'groupbuy:seller_campaign_create' %}?product={{ prod.id }}" class="btn btn-sm btn-outline-success" title="Create Group Deal for {{ prod.name }}">
+                                                <i class="bi bi-people-fill me-1"></i>Group Deal
+                                            </a>
+                                        {% endif %}
                                         <form action="{% url 'catalog:seller_product_toggle_active' prod.id %}" method="post" class="d-inline">
                                             {% csrf_token %}
                                             <button type="submit" class="btn btn-sm {% if prod.is_active %}btn-outline-secondary{% else %}btn-success{% endif %}">

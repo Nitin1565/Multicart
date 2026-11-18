@@ -29,6 +29,9 @@
                 <a href="{% url 'catalog:product_list' %}" class="btn btn-clay-accent btn-lg px-4">
                     <i class="bi bi-bag-heart me-2"></i>Shop Now
                 </a>
+                <a href="{% url 'groupbuy:campaign_list' %}" class="btn btn-lg px-4 text-white" style="background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);">
+                    <i class="bi bi-people-fill me-2"></i>Group Deals
+                </a>
                 {% if not user.is_authenticated %}
                     <a href="{% url 'accounts:register_seller' %}" class="btn btn-lg px-4 text-white" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);">
                         <i class="bi bi-shop me-2"></i>Become a Seller
@@ -128,6 +131,49 @@
                         <span class="small text-muted">Browse Products &rarr;</span>
                     </div>
                 </a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if active_group_campaigns %}
+<!-- Live Community Group Buying Deals -->
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="h4 fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Live Community Group Deals</h3>
+            <p class="text-muted small mb-0">Team up with other shoppers to unlock collective discounts from store owners</p>
+        </div>
+        <a href="{% url 'groupbuy:campaign_list' %}" class="btn btn-outline-primary btn-sm">All Group Deals &rarr;</a>
+    </div>
+    <div class="row g-4">
+        {% for gc in active_group_campaigns %}
+            <div class="col-md-4">
+                <div class="mc-card mc-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge badge-status-{{ gc.status }}">{{ gc.get_status_display }}</span>
+                        <span class="badge" style="background: var(--mc-mint); color: #134E3A;">Save {{ gc.savings_percent }}%</span>
+                    </div>
+                    <h6 class="fw-bold mb-1">
+                        <a href="{% url 'groupbuy:campaign_detail' gc.slug %}" class="text-dark text-decoration-none">{{ gc.title }}</a>
+                    </h6>
+                    <div class="small text-muted mb-2">{{ gc.seller.store_name }} &bull; {{ gc.product.name }}</div>
+                    <div class="d-flex align-items-baseline gap-2 mb-3">
+                        <span class="fs-5 fw-bold" style="color: var(--mc-navy);">{{ currency_symbol }}{{ gc.group_price }}</span>
+                        <span class="small text-muted text-decoration-line-through">{{ currency_symbol }}{{ gc.reference_price }}</span>
+                    </div>
+                    <div class="mc-clay-inset p-2 px-3 small mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Committed: <strong>{{ gc.active_commitments_count }}/{{ gc.min_participants }}</strong></span>
+                            <span>{{ gc.progress_percent }}%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-primary" style="width: {{ gc.progress_percent }}%;"></div>
+                        </div>
+                    </div>
+                    <a href="{% url 'groupbuy:campaign_detail' gc.slug %}" class="btn btn-primary btn-sm mt-auto w-100">Join Group Deal &rarr;</a>
+                </div>
             </div>
         {% endfor %}
     </div>

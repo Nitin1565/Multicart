@@ -250,6 +250,20 @@ def product_detail_view(request, slug: str):
     review_form = ReviewForm(instance=user_review)
     compare_ids = ComparisonService.get_ids(request.session)
 
+    active_group_campaign = None
+    try:
+        from apps.groupbuy.services import GroupBuyService
+
+        cand = product.group_campaigns.filter(
+            status__in=["SCHEDULED", "ACTIVE", "PAYMENT_PENDING"]
+        ).order_by("-created_at").first()
+        if cand:
+            cand = GroupBuyService.evaluate_campaign_timers(cand)
+            if cand.status in {"ACTIVE", "PAYMENT_PENDING"}:
+                active_group_campaign = cand
+    except Exception:
+        pass
+
     return render(
         request,
         "catalog/product_detail.html",
@@ -264,6 +278,7 @@ def product_detail_view(request, slug: str):
             "in_wishlist": in_wishlist,
             "in_compare": product.id in compare_ids,
             "has_verified_purchase": has_verified_purchase,
+            "active_group_campaign": active_group_campaign,
         },
     )
 
