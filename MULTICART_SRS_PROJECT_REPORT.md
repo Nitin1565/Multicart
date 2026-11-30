@@ -2,8 +2,8 @@
 
 ## Software Requirements Specification
 
-**Course Code:** `[Enter Course Code]`  
-**Course Name:** `[Enter Course Name]`  
+**Course Code:** INT253  
+**Course Name:** Web Development in Python Using Django  
 **Student Names:** Nitin Kumar (Roll No: 36), Mohit Yadav (Roll No: 6), Rahul Ahmed (Roll No: 61)  
 **Student Registration Numbers:** 12303802 (Nitin Kumar), 12303822 (Mohit Yadav), 12319556 (Rahul Ahmed)  
 
